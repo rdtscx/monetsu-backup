@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ms_pair_assist_title">无障碍辅助无线配对</string>
+    <string name="ms_pair_assist_description">默认关闭。仅在你主动点击辅助配对按钮后，通过无障碍读取 Android 系统设置中可见的六位 ADB 配对码与对应端口一次，不保存或分享配对码</string>
+    <string name="ms_pair_assist_open">打开辅助配对</string>
+    <string name="ms_pair_assist_session_hint">请在 60 秒内于系统设置选择使用配对码配对设备，并保持弹窗可见。MonetSU 不会自动同意系统权限</string>
+    <string name="ms_pair_assist_fallback">辅助配对不可用，请手动输入六位配对码</string>
+    <string name="ms_pair_assist_service_disclosure">提供用户主动触发的导航快捷操作。可选的无线 ADB 辅助配对仅在明确请求后读取系统设置中的配对码及对应端口，默认关闭，不保存或分享配对码</string>
+</resources>

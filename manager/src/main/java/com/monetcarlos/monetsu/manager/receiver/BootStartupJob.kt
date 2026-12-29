@@ -60,8 +60,9 @@ class BootStartupJob : JobService() {
         val bootMode = BootMode.entries.firstOrNull { it.name == params.extras.getString(BOOT_MODE) } ?: BootMode.BROADCAST
         if (!allowed(bootMode) || MonetSU.pingBinder()) return false
         work = scope.launch {
+            val tcpBoot = isTcpBoot(bootMode, mode)
             val retry = try {
-                if (bootMode == BootMode.TCP) {
+                if (tcpBoot) {
                     val reconnected = try {
                         TcpDebugging.reconnectRemembered { allowed(bootMode) && !MonetSU.pingBinder() }
                     } catch (cancelled: CancellationException) {
@@ -74,7 +75,7 @@ class BootStartupJob : JobService() {
                 ServiceStartup.start(mode, StartSource.BOOT, network = params.network,
                     allowed = { allowed(bootMode) }, prepareOnly = bootMode == BootMode.WARMUP,
                     temporaryWireless = bootMode == BootMode.WIRELESS,
-                    requireTcp = bootMode == BootMode.TCP)
+                    requireTcp = tcpBoot)
                 false
             } catch (cancelled: CancellationException) {
                 if (!isActive) return@launch
@@ -83,7 +84,7 @@ class BootStartupJob : JobService() {
                 val count = MonetSUSettings.getPreferences().getInt(ATTEMPTS, 0) + 1
                 MonetSUSettings.getPreferences().edit().putInt(ATTEMPTS, count).apply()
                 val waitingForDebugging = mode == StartMode.WIRELESS && failure.reason == StartFailure.DEBUGGING_OFF
-                val waitingForTcp = bootMode == BootMode.TCP && failure.reason == StartFailure.TCP_UNAVAILABLE
+                val waitingForTcp = tcpBoot && failure.reason == StartFailure.TCP_UNAVAILABLE
                 if (waitingForTcp) StartupJournal.record(Event.RETRY, "BOOT / TCP / ${count}/${MAX_ATTEMPTS}")
                 (failure.reason.retryable || waitingForDebugging || waitingForTcp) &&
                     count < MAX_ATTEMPTS && allowed(bootMode)
@@ -144,6 +145,10 @@ class BootStartupJob : JobService() {
             context.getSystemService(JobScheduler::class.java).cancel(ID)
         }
 
+        private fun isTcpBoot(bootMode: BootMode, mode: StartMode) =
+            bootMode == BootMode.TCP || (bootMode == BootMode.BROADCAST && mode == StartMode.WIRELESS &&
+                !PairingStatus.isPaired() && PairingStatus.isLegacyAuthorized() && TcpDebugging.rememberedPort() != null)
+
         internal fun schedule(context: Context, bootMode: BootMode, mode: StartMode) {
             if (currentMode(context) != bootMode) return
             val prefs = MonetSUSettings.getPreferences()
@@ -153,12 +158,13 @@ class BootStartupJob : JobService() {
                 StartupJournal.record(Event.FAILED, "BOOT / OFFLINE_UNAVAILABLE")
                 return
             }
-            if (mode == StartMode.WIRELESS && !PairingStatus.isPaired()) {
+            val tcpBoot = isTcpBoot(bootMode, mode)
+            if (mode == StartMode.WIRELESS && !(if (tcpBoot) TcpDebugging.hasAuthorization() else PairingStatus.isPaired())) {
                 StartupJournal.record(Event.FAILED, "BOOT / PAIR_REQUIRED")
                 return
             }
 
-            if (bootMode == BootMode.TCP && TcpDebugging.rememberedPort() == null) {
+            if (tcpBoot && TcpDebugging.rememberedPort() == null) {
                 StartupJournal.record(Event.FAILED, "BOOT / TCP_UNAVAILABLE")
                 return
             }
@@ -168,7 +174,7 @@ class BootStartupJob : JobService() {
                     putString(BOOT_MODE, bootMode.name)
                 })
                 .setBackoffCriteria(10_000, JobInfo.BACKOFF_POLICY_LINEAR)
-            if (mode == StartMode.WIRELESS && bootMode != BootMode.TCP) {
+            if (mode == StartMode.WIRELESS && !tcpBoot) {
                 builder.setRequiredNetwork(NetworkRequest.Builder()
                     .addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build())
             }
@@ -182,7 +188,7 @@ class BootStartupJob : JobService() {
                 if (expedited || scheduler.schedule(builder.build()) == JobScheduler.RESULT_SUCCESS) {
                     prefs.edit().putInt(LAST_BOOT, boot).putInt(ATTEMPTS, 0).apply()
                     StartupJournal.record(
-                        if (mode == StartMode.WIRELESS && bootMode != BootMode.TCP) Event.BOOT_WAIT_WIFI else Event.BOOT_QUEUED,
+                        if (mode == StartMode.WIRELESS && !tcpBoot) Event.BOOT_WAIT_WIFI else Event.BOOT_QUEUED,
                         mode.name
                     )
                 } else {

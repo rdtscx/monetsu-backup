@@ -9,6 +9,7 @@ import com.monetcarlos.monetsu.manager.shell.ShellTutorialActivity
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.focusable
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.background
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -53,7 +55,10 @@ internal class ToolsPanels(private val context: LocalizedActivity, private val s
     private val moduleProcess = ShellSession(scope)
     private val store = AdbModuleStore(context)
     private var terminalMode by mutableStateOf(TerminalMode.SHELL)
-    private val commands = mutableStateMapOf<TerminalMode, String>()
+    // The terminal is a lazy item. Keep each mode's editor and chip position
+    // independent of its composition so an off-screen item cannot reset a draft.
+    private val commandEditors = mutableStateMapOf<TerminalMode, TextFieldValue>()
+    private val exampleScrolls = TerminalMode.entries.associateWith { ScrollState(0) }
     private var modules by mutableStateOf(emptyList<AdbModuleStore.Module>())
     private var moduleId by mutableStateOf<String?>(null)
     private var runningEntry: ModuleEntry? = null
@@ -68,8 +73,11 @@ internal class ToolsPanels(private val context: LocalizedActivity, private val s
 
     @Composable
     fun Terminal(shellAvailable: Boolean) {
-        val adb = terminalMode == TerminalMode.ADB
-        val command = commands[terminalMode].orEmpty()
+        val mode = terminalMode
+        val adb = mode == TerminalMode.ADB
+        val editor = commandEditors[mode] ?: TextFieldValue()
+        val command = editor.text
+        val focus = LocalFocusManager.current
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Block {
                 Line(stringResource(R.string.ms_console_title), stringResource(R.string.ms_console_hint)) {
@@ -92,24 +100,34 @@ internal class ToolsPanels(private val context: LocalizedActivity, private val s
             Block {
                 Column(Modifier.padding(horizontal = ListRowInset, vertical = 15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Label(stringResource(R.string.ms_tools_command), 16, weight = FontWeight.SemiBold)
-                    var editor by remember(terminalMode) { mutableStateOf(TextFieldValue(command)) }
                     InputFrame {
-                        GlasmioEditableText(
-                            value = editor.copy(text = command),
-                            onValueChange = {
-                                editor = it
-                                commands[terminalMode] = it.text.take(8192)
-                            },
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).heightIn(min = 40.dp),
-                            textStyle = TextStyle(color = ink(), fontSize = 15.sp, fontFamily = FontFamily.Monospace),
-                            cursorBrush = SolidColor(accent()),
-                            singleLine = false,
-                            maxLines = 5,
-                        )
+                        key(mode) {
+                            GlasmioEditableText(
+                                value = editor,
+                                onValueChange = { value ->
+                                    // One canonical TextFieldValue prevents the old IME selection
+                                    // from being copied over a newly chosen quick command.
+                                    commandEditors[mode] = if (value.text.length <= 8192) value else
+                                        value.copy(text = value.text.take(8192), composition = null)
+                                },
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).heightIn(min = 40.dp),
+                                textStyle = TextStyle(color = ink(), fontSize = 15.sp, fontFamily = FontFamily.Monospace),
+                                cursorBrush = SolidColor(accent()),
+                                singleLine = false,
+                                maxLines = 5,
+                            )
+                        }
                     }
                     val examples = if (adb) listOf("adb devices", "adb get-state", "adb shell id")
                         else listOf("id", "dumpsys battery")
-                    FilterOptions(examples, command, { it }) { commands[terminalMode] = it }
+                    key(mode) {
+                        FilterOptions(examples, command, { it }, scrollState = exampleScrolls.getValue(mode)) { selected ->
+                            // A released tap only fills the editor; execution still requires Run
+                            // and the existing identity/connection checks.
+                            focus.clearFocus(force = true)
+                            commandEditors[mode] = TextFieldValue(selected, selection = TextRange(selected.length))
+                        }
+                    }
                     if (terminal.active) {
                         Action(stringResource(R.string.ms_stop), Modifier.fillMaxWidth(), danger = true, click = terminal::stop)
                     } else if ((adb || shellAvailable) && command.isNotBlank()) {

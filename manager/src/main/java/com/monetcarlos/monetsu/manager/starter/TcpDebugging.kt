@@ -34,6 +34,7 @@ internal object TcpDebugging {
     private const val BOOT = "tcp_requested_boot"
     private const val OWNED = "tcp_owned"
     private const val VERIFIED = "tcp_verified"
+    private const val LAST_AUTHENTICATED = "tcp_last_authenticated_port"
     private val prefs get() = MonetSUSettings.getPreferences()
     private fun boot() = Settings.Global.getInt(application.contentResolver, Settings.Global.BOOT_COUNT, -1)
     fun configuredPort() = prefs.getInt(CONFIG_PORT, 30475)
@@ -48,21 +49,27 @@ internal object TcpDebugging {
     fun selectedPort(): Int? = recordedPort()?.takeIf { prefs.getBoolean(VERIFIED, false) }
     // A previous verified value is only a candidate, not a valid connection.
     // Android may remove its listener at reboot. Never recreate it automatically.
-    fun rememberedPort(): Int? = prefs.getInt(PORT, -1).takeIf {
-        it in 1024..65535 && prefs.getBoolean(VERIFIED, false)
-    }
+    fun rememberedPort(): Int? =
+        prefs.getInt(LAST_AUTHENTICATED, -1).takeIf { it in 1024..65535 }
+            ?: prefs.getInt(PORT, -1).takeIf { it in 1024..65535 && prefs.getBoolean(VERIFIED, false) }
 
-    suspend fun reconnectRemembered(allowed: () -> Boolean): Boolean = ServiceStartup.withTcpChange {
+    fun hasAuthorization() = PairingStatus.isPaired() || PairingStatus.isLegacyAuthorized()
+
+    suspend fun reconnectRemembered(allowed: () -> Boolean): Boolean =
+        ServiceStartup.withTcpChange { reconnectRememberedLocked(allowed) }
+
+    /** Caller already holds ServiceStartup's launch lock. Never opens a listener. */
+    suspend fun reconnectRememberedLocked(allowed: () -> Boolean): Boolean {
         safeContext()
-        val port = rememberedPort() ?: return@withTcpChange false
-        if (!allowed()) return@withTcpChange false
+        val port = rememberedPort() ?: return false
+        if (!allowed()) return false
         val previouslyOwned = owned() && recordedPort() == port
         val persistentOwned = withContext(Dispatchers.IO) {
             connectVerified(port).use { it.isOurPersistentPort(port) }
         }
-        if (!allowed()) return@withTcpChange false
+        if (!allowed()) return false
         record(port, true, owned = previouslyOwned || persistentOwned)
-        true
+        return true
     }
     /** Only known local ports are considered; no LAN or range scan, no new key enrollment. */
     suspend fun discoverExisting(): Int? = ServiceStartup.withTcpChange {
@@ -70,7 +77,7 @@ internal object TcpDebugging {
         val current = recordedPort()
         val candidates = if (current != null) listOf(current) else
             (EnvironmentUtils.getAdbTcpCandidatePorts() + listOfNotNull(
-                rememberedPort(), PersistentTcpDebugging.recordedPort(), configuredPort()
+                rememberedPort(), PersistentTcpDebugging.recordedPort(), configuredPort(), 5555
             )).filter { it in 1024..65535 }.distinct().take(5)
         val found = withContext(Dispatchers.IO) {
             for (port in candidates) {
@@ -102,12 +109,17 @@ internal object TcpDebugging {
 
     fun owned(): Boolean = recordedPort() != null && prefs.getBoolean(OWNED, false)
     private fun record(port: Int, verified: Boolean, owned: Boolean = owned()) {
-        check(prefs.edit().putInt(PORT, port).putInt(BOOT, boot()).putBoolean(VERIFIED, verified).putBoolean(OWNED, owned).commit())
+        val edit = prefs.edit().putInt(PORT, port).putInt(BOOT, boot()).putBoolean(VERIFIED, verified).putBoolean(OWNED, owned)
+        if (verified || (rememberedPort() == port && !prefs.contains(LAST_AUTHENTICATED))) {
+            edit.putInt(LAST_AUTHENTICATED, port)
+        }
+        check(edit.commit())
     }
-    private fun forget() { check(prefs.edit().remove(PORT).remove(BOOT).remove(VERIFIED).remove(OWNED).commit()) }
-    private fun key() = AdbKey(PreferenceAdbKeyStore(prefs), "monetsu")
-    private fun safeContext() {
-        if (UserHandleCompat.myUserId() != 0 || boot() < 0 || !PairingStatus.isPaired() ||
+    private fun forget() { check(prefs.edit().remove(PORT).remove(BOOT).remove(VERIFIED).remove(OWNED).remove(LAST_AUTHENTICATED).commit()) }
+    private fun key(allowKeyCreation: Boolean = false) = AdbKey(PreferenceAdbKeyStore(prefs), "monetsu", allowKeyCreation = allowKeyCreation)
+    private fun safeContext(requireTls: Boolean = false, allowEnrollment: Boolean = false) {
+        if (UserHandleCompat.myUserId() != 0 || boot() < 0 ||
+            (!allowEnrollment && !(if (requireTls) PairingStatus.isPaired() else hasAuthorization())) ||
             DebugPauseService.isPausingDeveloperOptions(application) ||
             Settings.Global.getInt(application.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) != 1) {
             throw TcpFailure(R.string.ms_tcp_pair_required)
@@ -163,7 +175,7 @@ internal object TcpDebugging {
 
     /** Uses TLS only for activation, never a fallback to cleartext. */
     suspend fun activate(fixed: Int, random: Boolean) = ServiceStartup.withTcpChange {
-        safeContext()
+        safeContext(requireTls = true)
         require(fixed in 1024..65535)
         if (recordedPort() != null) throw TcpFailure(R.string.ms_tcp_unverified)
         val port = withContext(Dispatchers.IO) { pickPort(fixed, random) }
@@ -197,11 +209,22 @@ internal object TcpDebugging {
     }
 
     /** Select an already configured listener without changing daemon state. */
-    suspend fun useExisting(port: Int) = ServiceStartup.withTcpChange {
-        safeContext()
+    suspend fun useExisting(port: Int, allowEnrollment: Boolean = false) = ServiceStartup.withTcpChange {
+        safeContext(allowEnrollment = allowEnrollment)
         require(port in 1024..65535)
         if (recordedPort() != null) throw TcpFailure(R.string.ms_tcp_unverified)
-        withContext(Dispatchers.IO) { connectVerified(port).close() }
+        withContext(Dispatchers.IO) {
+            if (allowEnrollment) {
+                // This path is reachable only from an explicit foreground consent action.
+                AdbClient("127.0.0.1", port, key(allowKeyCreation = true)).use { client ->
+                    client.connectLegacyAuthenticated(allowEnrollment = true)
+                    client.checkPort(port)
+                }
+            }
+            // A distinct connection proves the saved key is accepted without a prompt.
+            connectVerified(port).close()
+        }
+        if (allowEnrollment && !PairingStatus.confirmLegacy()) throw TcpFailure(R.string.adb_error_key_store)
         record(port, true, owned = false)
     }
 

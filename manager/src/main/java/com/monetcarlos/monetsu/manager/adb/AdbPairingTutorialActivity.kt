@@ -19,6 +19,7 @@ import com.monetcarlos.monetsu.manager.R
 import com.monetcarlos.monetsu.manager.*
 import com.monetcarlos.monetsu.MonetSU
 import com.monetcarlos.monetsu.manager.starter.StarterActivity
+import com.monetcarlos.monetsu.manager.accessibility.MonetSUAccessibilityService
 
 class AdbPairingTutorialActivity : SubpageActivity() {
     private var ready by mutableStateOf(false)
@@ -37,6 +38,7 @@ class AdbPairingTutorialActivity : SubpageActivity() {
             ShakeGuide(lifecycle, R.string.ms_pair_guide, R.string.ms_pair_step_submit)
             val stage by PairingStatus.phase.collectAsState()
             val generation by PairingStatus.generation.collectAsState()
+            val accessibility by MonetSUAccessibilityService.connection.collectAsState()
             LaunchedEffect(stage, foreground, startArmed, generation) {
                 if (foreground && startArmed && stage == PairingStatus.Phase.PAIRED && generation > armedGeneration) {
                     startArmed = false
@@ -85,9 +87,23 @@ class AdbPairingTutorialActivity : SubpageActivity() {
                             }
                             Label(stringResource(title), 19, weight = FontWeight.SemiBold)
                             Action(stringResource(R.string.ms_open_developer),Modifier.fillMaxWidth(),true) {
-                                runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
-                                    .putExtra(":settings:fragment_args_key","toggle_adb_wireless")) }
-                                    .onFailure { Toast.makeText(this@AdbPairingTutorialActivity,getString(R.string.ms_enable_developer),Toast.LENGTH_SHORT).show() }
+                                MonetSUAccessibilityService.connection.value?.cancelPairingAssist()
+                                openDeveloperSettings(assisted = false)
+                            }
+                            if (accessibility != null && PairingAssistSettings.enabled() &&
+                                stage in setOf(PairingStatus.Phase.SEARCHING, PairingStatus.Phase.CODE_FOUND)) {
+                                Description(stringResource(R.string.ms_pair_assist_session_hint))
+                                Action(stringResource(R.string.ms_pair_assist_open), Modifier.fillMaxWidth()) {
+                                    val service = MonetSUAccessibilityService.connection.value
+                                    if (service?.armPairingAssist() == true) {
+                                        if (!openDeveloperSettings(assisted = true)) {
+                                            service.cancelPairingAssist()
+                                            Toast.makeText(this@AdbPairingTutorialActivity, R.string.ms_pair_assist_fallback, Toast.LENGTH_LONG).show()
+                                        }
+                                    } else {
+                                        Toast.makeText(this@AdbPairingTutorialActivity, R.string.ms_pair_assist_fallback, Toast.LENGTH_LONG).show()
+                                    }
+                                }
                             }
                             if (stage != PairingStatus.Phase.CONNECTING && stage != PairingStatus.Phase.CODE_FOUND) {
                                 Action(stringResource(R.string.ms_scan_again), Modifier.fillMaxWidth()) { search() }
@@ -116,6 +132,17 @@ class AdbPairingTutorialActivity : SubpageActivity() {
         }
     }
 
+    private fun openDeveloperSettings(assisted: Boolean): Boolean = runCatching {
+        val intent = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+            .putExtra(":settings:fragment_args_key", "toggle_adb_wireless")
+        if (assisted) intent.setPackage(PairingAssistGate.SETTINGS_PACKAGE)
+        startActivity(intent)
+        true
+    }.getOrElse {
+        if (!assisted) Toast.makeText(this, R.string.ms_enable_developer, Toast.LENGTH_SHORT).show()
+        false
+    }
+
     private fun referenceUri(): Uri {
         val locale = resources.configuration.locales[0]
         val section = when {
@@ -135,6 +162,8 @@ class AdbPairingTutorialActivity : SubpageActivity() {
     override fun onResume() {
         super.onResume()
         foreground = true
+        // Leaving System Settings and returning to the tutorial ends the one-shot assist.
+        MonetSUAccessibilityService.connection.value?.cancelPairingAssist()
         localNetworkGranted = LocalNetworkAccess.granted(this)
         val nm = getSystemService(NotificationManager::class.java)
         val channel = nm.getNotificationChannel(AdbPairingService.notificationChannel)
@@ -145,5 +174,10 @@ class AdbPairingTutorialActivity : SubpageActivity() {
     override fun onPause() {
         foreground = false
         super.onPause()
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) MonetSUAccessibilityService.connection.value?.cancelPairingAssist()
+        super.onDestroy()
     }
 }

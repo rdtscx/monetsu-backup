@@ -6,6 +6,7 @@ import android.net.Network
 import android.os.Build
 import android.os.IBinder
 import android.os.Parcel
+import android.os.UserManager
 import android.provider.Settings
 import androidx.annotation.StringRes
 import com.monetcarlos.monetsu.MonetSU
@@ -42,7 +43,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
-import javax.net.ssl.SSLProtocolException
+import javax.net.ssl.SSLException
 
 internal data class StartupIdentity(val rootDropped: Boolean, val pid: Int?, val sessionId: String?)
 
@@ -94,7 +95,7 @@ internal enum class StartFailure(val retryable: Boolean, @param:StringRes val me
     DISCOVERY_TIMEOUT(true, R.string.ms_diag_discovery_timeout),
     DISCOVERY_FAILED(true, R.string.ms_diag_discovery_failed),
     CONNECTION(true, R.string.cannot_connect_port),
-    KEY_STORE(false, R.string.adb_error_key_store),
+    KEY_STORE(true, R.string.adb_error_key_store),
     STARTER_FAILED(true, R.string.ms_diag_starter_failed),
     SERVICE_TIMEOUT(true, R.string.ms_diag_service_timeout),
     OFFLINE_UNAVAILABLE(false, R.string.ms_offline_unavailable),
@@ -112,6 +113,7 @@ internal object ServiceStartup {
     private const val SERVICE_READY_TIMEOUT_MS = 18_000L
     private val launchLock = Mutex()
     private val exitLine = Regex("monetsu_starter exit with (-?\\d+)")
+    private data class AdbRoute(val port: Int, val legacy: Boolean)
 
     suspend fun <T> withTcpChange(block: suspend () -> T): T = launchLock.withLock { block() }
 
@@ -151,11 +153,17 @@ internal object ServiceStartup {
                 var enabledByMonetSU = false
                 try {
                     StartupJournal.record(Event.START, origin)
-                    withContext(Dispatchers.IO) {
+                    val recoveryOutput = StarterRecoveryOutput()
+                    val recordOutput: (String) -> Unit = { line ->
+                        recoveryOutput.append(if (mode == StartMode.ROOT) "$line\n" else line)
+                        output(line)
+                    }
+                    val route = withContext(Dispatchers.IO) {
                         if (mode == StartMode.ROOT) {
-                            startRoot(output, allowed, replace)
+                            startRoot(recordOutput, allowed, replace)
+                            null
                         } else {
-                            startAdbCommand(network, output, allowed, source, offline, prepareOnly,
+                            startAdbCommand(network, recordOutput, allowed, source, offline, prepareOnly,
                                 replace, requireTcp) { enabledByMonetSU = true }
                         }
                     }
@@ -169,7 +177,38 @@ internal object ServiceStartup {
                     StartupJournal.record(Event.WAIT_BINDER, origin)
                     output(application.getString(R.string.ms_waiting_service))
                     if (!awaitNewBinder(before, mode, acceptAnyMode = !replace)) {
-                        throw StartException(StartFailure.SERVICE_TIMEOUT)
+                        val candidate = recoveryOutput.candidate()
+                        // One manual retry only after the native starter proved it
+                        // skipped this particular process, not after an uncertain send.
+                        ensureAllowed(allowed)
+                        if (liveBinder() == null) {
+                            if (!StarterRecoveryOutput.canRetry(source == StartSource.MANUAL,
+                                    before != null, offline, replace, liveBinder() != null,
+                                    candidate != null && (mode == StartMode.ROOT || route != null))) {
+                                throw StartException(StartFailure.SERVICE_TIMEOUT)
+                            }
+                            StartupJournal.record(Event.RETRY, "$origin / STALE_SERVER")
+                            withContext(Dispatchers.IO) {
+                                ensureAllowed(allowed)
+                                if (liveBinder() != null) return@withContext
+                                val token = requireNotNull(candidate)
+                                if (mode == StartMode.ROOT) {
+                                    startRoot(output, allowed, false, token)
+                                } else {
+                                    val previous = requireNotNull(route)
+                                    val client = if (previous.legacy) TcpDebugging.connectSelected(previous.port)
+                                        else AdbClient("127.0.0.1", previous.port,
+                                            AdbKey(PreferenceAdbKeyStore(MonetSUSettings.getPreferences()), "monetsu")).also {
+                                                try { it.connect() } catch (e: Exception) { it.close(); throw e }
+                                            }
+                                    client.use {
+                                        ensureAllowed(allowed)
+                                        if (liveBinder() == null) sendWirelessCommand(it, output, false, false, token)
+                                    }
+                                }
+                            }
+                        }
+                        if (!awaitNewBinder(before, mode, acceptAnyMode = true)) throw StartException(StartFailure.SERVICE_TIMEOUT)
                     }
                     StartupJournal.record(Event.CONNECTED, origin)
                     // A successful service binder can arrive before the authorized
@@ -202,13 +241,15 @@ internal object ServiceStartup {
                 is TcpFailure -> StartException(StartFailure.TCP_UNAVAILABLE, error)
                 is AdbKeyException -> StartException(StartFailure.KEY_STORE, error)
                 is ConnectException -> StartException(StartFailure.CONNECTION, error)
-                is SSLProtocolException -> {
-                    if (listOf("CERTIFICATE_UNKNOWN", "BAD_CERTIFICATE", "CERTIFICATE_REQUIRED").any {
-                            error.message?.contains(it, ignoreCase = true) == true
-                        }) {
-                        PairingStatus.requirePairing()
-                        StartException(StartFailure.PAIR_REQUIRED, error)
-                    } else StartException(StartFailure.CONNECTION, error)
+                is SSLException -> {
+                    // A temporary TLS/daemon startup failure is not a revocation.
+                    val rejected = generateSequence<Throwable>(error) { it.cause }.take(4).any { cause ->
+                        listOf("certificate_unknown", "bad_certificate", "certificate_required").any {
+                            cause.message?.lowercase(java.util.Locale.ROOT)?.replace(' ', '_')?.contains(it) == true
+                        }
+                    }
+                    StartException(if (source == StartSource.MANUAL && rejected) StartFailure.PAIR_REQUIRED
+                        else StartFailure.CONNECTION, error)
                 }
                 is IOException -> StartException(StartFailure.CONNECTION, error)
                 else -> StartException(StartFailure.UNKNOWN, error)
@@ -235,7 +276,8 @@ internal object ServiceStartup {
         if (!allowed()) throw CancellationException("Startup disabled")
     }
 
-    private suspend fun startRoot(output: (String) -> Unit, allowed: () -> Boolean, replace: Boolean) {
+    private suspend fun startRoot(output: (String) -> Unit, allowed: () -> Boolean, replace: Boolean,
+                                  recoverPid: String? = null) {
         ensureAllowed(allowed)
         output(application.getString(R.string.ms_root_diag_request))
         // The main libsu shell is cached, including a non-root fallback.
@@ -253,9 +295,11 @@ internal object ServiceStartup {
             }
             ensureAllowed(allowed)
             output(application.getString(R.string.ms_root_diag_authorized))
+            if (recoverPid != null && liveBinder() != null) return
             val command = buildString {
                 append(Starter.internalCommand)
-                if (!replace) append(" --if-stopped")
+                if (recoverPid != null) append(" --recover-pid=").append(recoverPid)
+                else if (!replace) append(" --if-stopped")
                 if (MonetSUSettings.getPreferences().getBoolean(MonetSUSettings.ROOT_DROP_TO_SHELL, false)) {
                     append(" --drop-root-to-shell")
                 }
@@ -290,7 +334,7 @@ internal object ServiceStartup {
         network: Network?, output: (String) -> Unit, allowed: () -> Boolean,
         source: StartSource, offline: Boolean, prepareOnly: Boolean, replace: Boolean,
         requireTcp: Boolean, onWirelessEnabled: () -> Unit
-    ) {
+    ): AdbRoute? {
         val manualFallback = source == StartSource.MANUAL && !prepareOnly && !replace && !requireTcp
         suspend fun startOffline(): Boolean {
             ensureAllowed(allowed)
@@ -302,10 +346,23 @@ internal object ServiceStartup {
                 throw cancelled
             } catch (_: Exception) { false }
         }
-        if (offline && startOffline()) return
+        if (offline && startOffline()) return null
         if (offline && !manualFallback) throw StartException(StartFailure.OFFLINE_UNAVAILABLE)
         if (offline) StartupJournal.record(Event.RETRY, "MANUAL / OFFLINE_UNAVAILABLE")
 
+        // A previously selected listener can survive a reboot; verify it
+        // again using its existing RSA key before selecting it this boot.
+        if (!prepareOnly && !offline && TcpDebugging.selectedPort() == null &&
+            TcpDebugging.rememberedPort() != null && TcpDebugging.hasAuthorization() &&
+            (source == StartSource.MANUAL || requireTcp || PairingStatus.isLegacyAuthorized())) {
+            try {
+                TcpDebugging.reconnectRememberedLocked { allowed() && liveBinder() == null }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (requireTcp || !PairingStatus.isPaired()) throw StartException(StartFailure.TCP_UNAVAILABLE)
+            }
+        }
         val port = if (prepareOnly) null else TcpDebugging.selectedPort()
         if (port != null) {
             ensureAllowed(allowed)
@@ -331,18 +388,19 @@ internal object ServiceStartup {
                         // The shell may have received the command; await binder.
                     }
                 }
-                return
+                return AdbRoute(port, true)
             }
         }
-        if (requireTcp) throw StartException(StartFailure.TCP_UNAVAILABLE)
+        if (requireTcp || (!prepareOnly && PairingStatus.isLegacyAuthorized() && !PairingStatus.isPaired()))
+            throw StartException(StartFailure.TCP_UNAVAILABLE)
         if (manualFallback && !offline &&
             Settings.Global.getInt(application.contentResolver, WIFI_DEBUGGING, 0) != 1 &&
-            startOffline()) return
+            startOffline()) return null
 
         // No new pairing or debugging authorization is granted automatically.
         // Existing preferences still govern restoration of wireless debugging.
         output(application.getString(R.string.ms_wireless_start))
-        startWirelessCommand(network, output, allowed, source, prepareOnly, replace, onWirelessEnabled)
+        return startWirelessCommand(network, output, allowed, source, prepareOnly, replace, onWirelessEnabled)
     }
 
     private suspend fun startWirelessCommand(
@@ -353,7 +411,7 @@ internal object ServiceStartup {
         prepareOnly: Boolean,
         replace: Boolean,
         onWirelessEnabled: () -> Unit,
-    ) {
+    ): AdbRoute? {
         val key by lazy(LazyThreadSafetyMode.NONE) {
             try {
                 AdbKey(PreferenceAdbKeyStore(MonetSUSettings.getPreferences()), "monetsu")
@@ -365,10 +423,11 @@ internal object ServiceStartup {
         // Retry only the connection. Once a command is sent, wait for its result.
         repeat(CONNECT_ATTEMPTS) { attempt ->
             ensureAllowed(allowed)
-            if (!replace && !prepareOnly && liveBinder() != null) return
+            if (!replace && !prepareOnly && liveBinder() != null) return null
             output(application.getString(R.string.ms_wireless_discovery))
             val endpoint = findWirelessPort(source, network, allowed, onWirelessEnabled,
-                allowManualRestore = source == StartSource.MANUAL, preferSystemPort = attempt == 0)
+                allowManualRestore = source == StartSource.MANUAL, preferSystemPort = attempt <= 1,
+                useConfiguredPort = attempt == 0)
             if (endpoint !in 1..65535) throw StartException(StartFailure.DISCOVERY_FAILED)
             output(application.getString(R.string.ms_connecting_port, endpoint))
             AdbClient("127.0.0.1", endpoint, key).use { client ->
@@ -379,24 +438,27 @@ internal object ServiceStartup {
                     StartupJournal.record(Event.RETRY, "${source.name} / CONNECTION / ${attempt + 2}/$CONNECT_ATTEMPTS")
                     return@use
                 }
-                PairingStatus.confirm()
+                if (!PairingStatus.confirm()) throw StartException(StartFailure.KEY_STORE)
                 ensureAllowed(allowed)
-                if (!replace && !prepareOnly && liveBinder() != null) return
+                if (!replace && !prepareOnly && liveBinder() != null) return null
                 try {
                     sendWirelessCommand(client, output, prepareOnly, replace)
                 } catch (_: SocketTimeoutException) {
                     // A delayed shell reply does not mean the launch failed. Wait for the binder.
                 }
-                return
+                return AdbRoute(endpoint, false)
             }
             delay(600L * (attempt + 1))
         }
+        throw StartException(StartFailure.CONNECTION)
     }
 
-    private fun sendWirelessCommand(client: AdbClient, output: (String) -> Unit, prepareOnly: Boolean, replace: Boolean) {
+    private fun sendWirelessCommand(client: AdbClient, output: (String) -> Unit, prepareOnly: Boolean, replace: Boolean,
+                                    recoverPid: String? = null) {
         val command = buildString {
             append(Starter.internalCommand)
-            if (!replace) append(" --if-stopped")
+            if (recoverPid != null) append(" --recover-pid=").append(recoverPid)
+            else if (!replace) append(" --if-stopped")
             if (prepareOnly || (OfflineAccess.isEnabled() && OfflineAccess.connection.value == null)) {
                 append(if (prepareOnly) " --prepare-offline-only=" else " --prepare-offline=")
                 append(UserHandleCompat.myUserId())
@@ -421,9 +483,11 @@ internal object ServiceStartup {
         source: StartSource, network: Network?, allowed: () -> Boolean, onWirelessEnabled: () -> Unit,
         allowManualRestore: Boolean = false,
         preferSystemPort: Boolean = false,
+        useConfiguredPort: Boolean = true,
     ): Int = withContext(Dispatchers.Main.immediate) {
+            if (!application.getSystemService(UserManager::class.java).isUserUnlocked) throw StartException(StartFailure.KEY_STORE)
             if (!PairingStatus.isPaired()) throw StartException(StartFailure.PAIR_REQUIRED)
-            if (MonetSUSettings.getWirelessPort() == null && !LocalNetworkAccess.granted(application)) {
+            if ((!useConfiguredPort || MonetSUSettings.getWirelessPort() == null) && !LocalNetworkAccess.granted(application)) {
                 throw StartException(StartFailure.LOCAL_NETWORK_DENIED)
             }
             val resolver = application.contentResolver
@@ -444,7 +508,7 @@ internal object ServiceStartup {
                 if (!enabled) throw StartException(StartFailure.DEBUGGING_OFF)
                 onWirelessEnabled()
             }
-            MonetSUSettings.getWirelessPort()?.let { return@withContext it }
+            if (useConfiguredPort) MonetSUSettings.getWirelessPort()?.let { return@withContext it }
             // A system-reported local TLS port is only a first candidate; the
             // existing TLS handshake validates the key. Retrying uses mDNS.
             if (preferSystemPort) EnvironmentUtils.getAdbTlsPort()?.let {

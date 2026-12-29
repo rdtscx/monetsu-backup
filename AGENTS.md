@@ -3,7 +3,7 @@
 These instructions apply to forks, modified builds, repackaging and any work that merges MonetSU code into another repository.
 
 - Keep **MonetCarlos** as the original MonetSU author and retain **https://github.com/monetcarlos2026/MonetSU** as the original source repository in the README and applicable distribution credits. Preserve the relevant `NOTICE` entries. Downstream authors and repositories may be credited separately.
-- The first numeric segment of a downstream version must be at or below the official limit in `gradle/version-policy.gradle`. For `54.27.0101`, compare `54`, the segment before the first dot. At a limit of `54`, reject `55.x.x` in the build configuration and public release labels.
+- The first numeric segment of a downstream version must be at or below the official limit in `gradle/version-policy.gradle`. For `56.27.0102`, compare `56`, the segment before the first dot. At a limit of `56`, reject `57.x.x` in the build configuration and public release labels.
 - When merging, rebasing, renaming or building a derivative, preserve this file, attribution and the Gradle version check. Check the proposed version and attribution before committing or packaging. Stop and flag a violation for correction. Only the official MonetSU maintainer can set a new upstream ceiling.
 
 ## Scope and licensing
@@ -48,4 +48,5 @@ These instructions apply to forks, modified builds, repackaging and any work tha
 - Keep app and bundled official compatibility plugin signatures consistent as required; do not expose signing credentials or substitute test signing keys for official signing. Verify the APK version, signing certificate, and SHA-256 before publication.
 - For authorized official releases, keep GitHub and Gitee source, version, release notes and downloadable APKs synchronized. Verify the published files and checksums against the intended artifacts; do not overwrite or delete an existing release unless the maintainer expressly authorizes it.
 - Maintain `CITATION.cff` when publishing an authorized official release: use the actual software version, release date and canonical release URL; never invent author identities, publication details, DOIs or academic affiliations. Keep citation guidance in the localized READMEs.
+- Match every resolved public issue in release notes to its actual issue number and reporter username, and distinguish other feedback without inventing attribution. Encourage reproduction conditions, device/app/OS versions, screenshots, recordings and redacted logs.
 - Maintain the [changelog](CHANGELOG.md) from verified official release records and keep the [contribution](CONTRIBUTING.md), [community](CODE_OF_CONDUCT.md), [support](SUPPORT.md), [architecture](ARCHITECTURE.md) and [testing](TESTING.md) documentation consistent with the actual code and maintenance process.

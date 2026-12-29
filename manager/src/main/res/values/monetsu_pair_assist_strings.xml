@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- All 12 declared locales have these entries; inherited unsupported locale fragments use the default. -->
+    <string name="ms_pair_assist_title" tools:ignore="MissingTranslation">Assisted wireless pairing</string>
+    <string name="ms_pair_assist_description" tools:ignore="MissingTranslation">Off by default. Only after you tap the assisted pairing button, accessibility reads the visible six-digit ADB pairing code and matching port from Android Settings once. The code is not saved or shared</string>
+    <string name="ms_pair_assist_open" tools:ignore="MissingTranslation">Open assisted pairing</string>
+    <string name="ms_pair_assist_session_hint" tools:ignore="MissingTranslation">Within 60 seconds, select Pair device with pairing code in system settings and keep the dialog visible. MonetSU does not automatically accept system permissions</string>
+    <string name="ms_pair_assist_fallback" tools:ignore="MissingTranslation">Pairing assistance is unavailable. Enter the six-digit code manually</string>
+    <string name="ms_pair_assist_service_disclosure" tools:ignore="MissingTranslation">User-invoked navigation shortcuts. Optional wireless ADB pairing assistance reads only the pairing code and matching port in Android Settings after an explicit request; off by default. No code is saved or shared</string>
+</resources>

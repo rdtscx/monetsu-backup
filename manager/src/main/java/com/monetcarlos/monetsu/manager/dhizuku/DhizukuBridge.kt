@@ -14,8 +14,10 @@ import android.os.Bundle
 import android.os.IBinder
 import android.os.Parcel
 import android.os.Process
+import android.os.UserManager
 import androidx.annotation.Keep
 import com.monetcarlos.monetsu.manager.MonetSUSettings
+import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 
 @Keep
@@ -31,10 +33,16 @@ internal object DhizukuBridge {
     const val ACTION = "com.monetcarlos.monetsu.action.REQUEST_DHIZUKU_PERMISSION"
     const val PACKAGE = "com.rosan.dhizuku"
     private const val ENABLED = "dhizuku_bridge_enabled"
+    // App-private, device-local authorization; not included in portable settings exports.
+    private const val PERSISTENT = "dhizuku_persistent_grants_v1"
     private const val PERMISSION = "$PACKAGE.permission.API"
-    private val clients = ConcurrentHashMap<Int, Client>()
-    private val grants = ConcurrentHashMap.newKeySet<Client>()
-    internal data class Client(val uid: Int, val packageName: String, val installed: Long)
+    private val clients = ConcurrentHashMap<Int, DhizukuClient>()
+    private val grants = ConcurrentHashMap.newKeySet<DhizukuClient>()
+
+    private fun persistent() = MonetSUSettings.getPreferences().getStringSet(PERSISTENT, emptySet()).orEmpty().toSet()
+
+    private fun writePersistent(records: Set<String>): Boolean =
+        MonetSUSettings.getPreferences().edit().putStringSet(PERSISTENT, records).commit()
 
     fun admin(context: Context) = ComponentName(context, MonetSUDeviceAdminReceiver::class.java)
 
@@ -46,56 +54,132 @@ internal object DhizukuBridge {
 
     fun enabled() = MonetSUSettings.getPreferences().getBoolean(ENABLED, false)
 
-    fun setEnabled(enabled: Boolean) {
+    @Synchronized
+    fun setEnabled(enabled: Boolean): Boolean {
+        val editor = MonetSUSettings.getPreferences().edit().putBoolean(ENABLED, enabled)
         if (!enabled) {
             clients.clear()
             grants.clear()
+            editor.remove(PERSISTENT)
         }
-        MonetSUSettings.getPreferences().edit().putBoolean(ENABLED, enabled).apply()
+        // Clear all remembered access atomically with disabling the bridge.
+        return editor.commit()
     }
 
-    fun active(context: Context) = enabled() && ownsProfile(context)
+    @Synchronized
+    fun active(context: Context): Boolean {
+        // Direct Boot can expose device-protected preferences before the user's
+        // credential storage and package state are ready. Do not authorize or
+        // discard saved grants until this Android user has unlocked.
+        if (!enabled() || !context.getSystemService(UserManager::class.java).isUserUnlocked) return false
+        if (ownsProfile(context)) return true
+        // The owner may also have been removed outside this app.
+        setEnabled(false)
+        return false
+    }
 
-    private fun identity(context: Context, uid: Int): Client? {
+    private fun identity(context: Context, uid: Int): DhizukuClient? {
+        if (uid < Process.FIRST_APPLICATION_UID) return null
         val pm = context.packageManager
         val pkg = pm.getPackagesForUid(uid)?.singleOrNull() ?: return null
         return try {
-            val info = pm.getPackageInfo(pkg, PackageManager.GET_PERMISSIONS)
-            if (info.applicationInfo?.uid != uid || pkg == context.packageName ||
+            val info = pm.getPackageInfo(pkg, PackageManager.GET_PERMISSIONS or PackageManager.GET_SIGNING_CERTIFICATES)
+            if (info.applicationInfo?.uid != uid || pkg == context.packageName || info.firstInstallTime <= 0 ||
                 info.requestedPermissions?.any { it == PERMISSION || it == "${PERMISSION}_V2" } != true) return null
-            Client(uid, pkg, info.firstInstallTime)
+            val signers = info.signingInfo?.apkContentsSigners.orEmpty()
+            if (signers.isEmpty()) return null
+            val fingerprint = signers.map { signer ->
+                MessageDigest.getInstance("SHA-256").digest(signer.toByteArray())
+                    .joinToString("") { byte -> "%02x".format(byte.toInt() and 255) }
+            }.distinct().sorted().joinToString(",")
+            DhizukuClient(uid, pkg, info.firstInstallTime, fingerprint)
         } catch (_: PackageManager.NameNotFoundException) {
             null
         }
     }
 
-    fun register(context: Context, uid: Int, callingPackage: String, callback: IBinder): Client? {
+    @Synchronized
+    fun register(context: Context, uid: Int, callingPackage: String, callback: IBinder): DhizukuClient? {
         if (!active(context)) return null
         val client = identity(context, uid)?.takeIf { it.packageName == callingPackage } ?: return null
-        val previous = clients.put(uid, client)
-        if (previous != null && previous != client) grants.remove(previous)
         try {
             callback.linkToDeath({
-                // Grants remain available for the current MonetSU manager session.
-                // Reinstalling a package changes the identity checked on each call.
-                if (identity(context, uid) != client) {
-                    clients.remove(uid, client)
-                    grants.remove(client)
+                synchronized(this) {
+                    // A session grant can survive a client process reconnect but not identity change.
+                    if (identity(context, uid) != client) {
+                        clients.remove(uid, client)
+                        grants.remove(client)
+                    }
                 }
             }, 0)
         } catch (_: android.os.RemoteException) {
             return null
         }
+        if (!callback.isBinderAlive) return null
+        val previous = clients.put(uid, client)
+        if (previous != null && previous != client) grants.remove(previous)
+        // Prune any former install of this package; only an explicit grant can add one.
+        val records = persistent()
+        val cleaned = records.filterTo(mutableSetOf()) { record ->
+            val item = DhizukuGrantPolicy.decode(record)
+            item != null && (item.packageName != client.packageName || item == client)
+        }
+        if (cleaned != records) writePersistent(cleaned)
         return client
     }
 
-    fun requested(context: Context, uid: Int): Client? =
-        if (active(context)) clients[uid]?.takeIf { it == identity(context, uid) } else null
+    @Synchronized
+    fun requested(context: Context, uid: Int): DhizukuClient? {
+        if (!active(context)) return null
+        val registered = clients[uid] ?: return null
+        if (registered == identity(context, uid)) return registered
+        clients.remove(uid, registered)
+        grants.remove(registered)
+        return null
+    }
 
-    fun authorized(context: Context, client: Client): Boolean = requested(context, client.uid) == client && client in grants
+    @Synchronized
+    fun authorized(context: Context, client: DhizukuClient): Boolean =
+        DhizukuGrantPolicy.isAuthorized(requested(context, client.uid), client, grants, persistent())
 
-    fun authorize(context: Context, client: Client): Boolean =
-        requested(context, client.uid) == client && (grants.add(client) || client in grants)
+    @Synchronized
+    fun persistentAuthorized(context: Context, client: DhizukuClient): Boolean =
+        requested(context, client.uid) == client && DhizukuGrantPolicy.encode(client) in persistent()
+
+    @Synchronized
+    fun authorize(context: Context, client: DhizukuClient, permanent: Boolean): Boolean {
+        if (requested(context, client.uid) != client) return false
+        if (!permanent) {
+            grants.add(client)
+            return true
+        }
+        val before = persistent()
+        if (writePersistent(DhizukuGrantPolicy.remember(before, client))) return true
+        // A failed write must not leave a newly-authorized grant in the in-memory
+        // SharedPreferences snapshot or silently turn it into a session grant.
+        writePersistent(before)
+        return false
+    }
+
+    /** Visible revocation list, including valid saved grants after the manager restarts. */
+    @Synchronized
+    fun persistentGrants(context: Context): List<DhizukuClient> {
+        if (!active(context)) return emptyList()
+        val records = persistent()
+        val valid = records.mapNotNull(DhizukuGrantPolicy::decode)
+            .filter { identity(context, it.uid) == it }
+            .distinctBy { it.packageName }
+        val cleaned = valid.mapTo(mutableSetOf(), DhizukuGrantPolicy::encode)
+        if (cleaned != records) writePersistent(cleaned)
+        return valid.sortedBy { it.packageName }
+    }
+
+    @Synchronized
+    fun revoke(packageName: String): Boolean {
+        grants.removeAll { it.packageName == packageName }
+        return writePersistent(DhizukuGrantPolicy.revoke(persistent(), packageName))
+    }
+
 }
 
 class DhizukuOwnerProvider : ContentProvider() {
@@ -132,7 +216,7 @@ class DhizukuOwnerProvider : ContentProvider() {
 // transaction endpoint dispatches only these package-management calls to Android.
 private class DhizukuBinder(
     private val context: Context,
-    private val client: DhizukuBridge.Client,
+    private val client: DhizukuClient,
 ) : Binder() {
     init { attachInterface(null, CLIENT_DESCRIPTOR) }
 

@@ -27,8 +27,8 @@ subprojects {
 
 apply from: 'api/manifest.gradle'
 ext {
-    versionCode = 54270102
-    versionName = '54.27.0102'
+    versionCode = 56270102
+    versionName = '56.27.0102'
     bouncyCastleVersion = '1.87'
 }
 

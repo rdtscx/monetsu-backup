@@ -21,4 +21,7 @@
     <string name="ms_huawei_compat_title">Huawei uyumlu başlatma</string>
     <string name="ms_huawei_compat_hint">Android uygulamalarını ve ADB\'yi desteklemeye devam eden Huawei cihazlarında (yerel HarmonyOS hariç) denemek için</string>
     <string name="ms_huawei_compat_detail">Yalnızca bu uygulama için önceden yetkilendirilmiş yerel ADB hizmetine bağlanır. Bağlantı noktalarını kendiliğinden açmaz veya sistem güvenliğini aşmaz. Android ADB olmayan cihazlar desteklenmez</string>
+    <string name="ms_tcp_legacy_title">Geleneksel TCP başlatma (Huawei / HONOR)</string>
+    <string name="ms_tcp_legacy_help">Kablosuz hata ayıklama menüsü olmayan cihazlar içindir. Zaten açık olan yerel TCP bağlantı noktasına (genellikle 5555) bağlanır. Kapalıysa, önce yetkilendirilmiş USB ADB veya sistem ayarlarıyla açın. TLS olmayan ADB ağa açık olabilir; yalnızca güvenilir ağ kullanın. Bağlantı noktası otomatik açılmaz</string>
+    <string name="ms_tcp_legacy_confirm">Mevcut bağlantı noktasına bağlanılsın mı? İlk kullanımda telefonun kilidini açın ve Android RSA hata ayıklama onayını kabul edin. Sistem onayı olmadan başlatılmaz</string>
 </resources>

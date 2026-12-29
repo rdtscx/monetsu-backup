@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ms_pair_assist_title">Bantuan penyandingan nirkabel</string>
+    <string name="ms_pair_assist_description">Nonaktif secara default. Hanya setelah Anda mengetuk tombol bantuan penyandingan, aksesibilitas membaca kode penyandingan ADB enam digit yang terlihat dan port terkait di setelan Android satu kali. Kode tidak disimpan atau dibagikan</string>
+    <string name="ms_pair_assist_open">Buka bantuan penyandingan</string>
+    <string name="ms_pair_assist_session_hint">Dalam 60 detik, pilih Sandingkan perangkat dengan kode penyandingan di setelan sistem dan biarkan dialog terlihat. MonetSU tidak menyetujui izin sistem secara otomatis</string>
+    <string name="ms_pair_assist_fallback">Bantuan penyandingan tidak tersedia. Masukkan kode enam digit secara manual</string>
+    <string name="ms_pair_assist_service_disclosure">Pintasan navigasi yang dijalankan pengguna. Bantuan penyandingan ADB nirkabel opsional hanya membaca kode dan port terkait di setelan Android setelah permintaan eksplisit. Nonaktif secara default; kode tidak disimpan atau dibagikan</string>
+</resources>

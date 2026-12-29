@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ms_pair_assist_title">Erişilebilirlikle kablosuz eşleme yardımı</string>
+    <string name="ms_pair_assist_description">Varsayılan olarak kapalıdır. Yalnızca yardım düğmesine dokunduğunuzda erişilebilirlik, Android ayarlarında görünen altı haneli ADB eşleme kodunu ve ilgili bağlantı noktasını bir kez okur. Kod kaydedilmez veya paylaşılmaz</string>
+    <string name="ms_pair_assist_open">Eşleme yardımını aç</string>
+    <string name="ms_pair_assist_session_hint">60 saniye içinde sistem ayarlarından eşleme koduyla cihaz eşlemeyi seçin ve iletişim kutusunu görünür tutun. MonetSU sistem izinlerini otomatik onaylamaz</string>
+    <string name="ms_pair_assist_fallback">Eşleme yardımı kullanılamıyor. Altı haneli kodu elle girin</string>
+    <string name="ms_pair_assist_service_disclosure">Kullanıcının başlattığı gezinme kısayolları. İsteğe bağlı kablosuz ADB eşleme yardımı, açık istekten sonra Android ayarlarında yalnızca eşleme kodunu ve ilgili bağlantı noktasını okur. Varsayılan olarak kapalıdır; kod kaydedilmez veya paylaşılmaz</string>
+</resources>

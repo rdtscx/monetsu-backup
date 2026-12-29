@@ -4,9 +4,31 @@
 
 This changelog summarizes official GitHub releases in China Standard Time (UTC+8). For the original release notes and artifacts, follow each release link.
 
+**更新与反馈**：原则上不频繁更新，仅在收到用户反馈的问题、合理建议，或确有必要的安全维护时发布新版本。反馈请注明应用版本、设备型号及系统版本、复现条件和步骤，尽量附带截图、录屏或 Log；分享前请移除配对码、密钥、令牌及个人信息。已处理的公开 Issue 在对应条目中注明编号及提交者
+
+**Maintenance and feedback:** Releases are generally driven by user-reported issues, suggestions or necessary security maintenance, rather than a fixed frequent schedule. Please include app/device/OS versions, reproduction conditions and steps, and screenshots, recordings or logs if available. Remove credentials and personal data before sharing. Resolved public issues are identified by issue number and reporter in the corresponding changelog item.
+
 ## 未发布 / Unreleased
 
 尚无新的正式发行记录 / No new official release recorded.
+
+## [56.27.0102](https://github.com/monetcarlos2026/MonetSU/releases/tag/v56.27.0102) — 2026-12-29
+
+### 启动恢复、兼容性与授权
+
+- 修复软重启后系统 Binder 失效导致残留服务阻塞再次启动的问题（[#13](https://github.com/monetcarlos2026/MonetSU/issues/13)，反馈者 [@Xiaoxi1185](https://github.com/Xiaoxi1185)）；手动恢复仅针对已核验的同一服务实例，保留原授权及主动停止规则
+- 优化重启后的配对密钥持久化、端口发现及已授权连接恢复，临时网络或密钥读取失败不覆盖原有凭据，不自动授予权限
+- 增加华为/荣耀传统 TCP 启动入口，适配没有原生无线调试菜单但支持已开启本机 TCP ADB 的设备；首次由系统 RSA 授权确认，拒绝免认证连接，不自动开放端口
+- 增加可选无障碍辅助配对，默认关闭；仅在用户主动发起的一次性系统配对会话读取本机六位配对码，保留手动配对，详见 [启动恢复说明](docs/startup-recovery.md)
+- 修复独立闪退日志页状态栏遮挡标题的问题，保留独立诊断进程与底部固定操作
+- Dhizuku 兼容授权新增「始终允许」，由用户明确选择，且可在设备所有者页单独撤销；维持原有系统角色、调用身份及功能范围检查
+- 修复终端快捷命令横向滑动回弹和点击填入命令的问题；填入不自动执行，运行仍需用户操作
+- 根据用户反馈，在所有语言中调整性别个性化为男性、女性和不设置（不属于性别选项），旧的其他选项按未设置处理
+- 延续 54.27.0102 的设备渲染规则、Android 12 起的最低支持范围及原签名发行策略
+
+验证：52 项 JVM、7 项 Python 及原生 C++ 回归测试通过，Android Debug 和 Release 构建成功，Lint 无未过滤错误，保留 878 项历史翻译基线；华为/荣耀首次 RSA 授权、软重启及受影响设备上的完整运行仍需各机型真机复测
+
+Startup and authorization recovery: retire stale framework Binder processes safely, preserve ADB keys across transient failures, support explicitly authorized local legacy TCP on compatible Huawei/HONOR devices, and optionally assist user-initiated wireless pairing (off by default). Fix diagnostic window insets and terminal example scrolling; add explicit per-app persistent Dhizuku consent with revocation. Based on user feedback, gender personalization now provides male, female and not set in all languages; removed legacy values resolve to not set. Actual OEM behavior requires real-device verification.
 
 ## [54.27.0102](https://github.com/monetcarlos2026/MonetSU/releases/tag/v54.27.0102) — 2026-12-29
 

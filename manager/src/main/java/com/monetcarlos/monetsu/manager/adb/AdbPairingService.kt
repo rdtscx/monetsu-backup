@@ -22,6 +22,7 @@ import com.monetcarlos.monetsu.RuntimeLog
 import com.monetcarlos.monetsu.manager.diagnostics.StartupJournal
 import com.monetcarlos.monetsu.manager.R
 import com.monetcarlos.monetsu.manager.MonetSUSettings
+import com.monetcarlos.monetsu.manager.accessibility.MonetSUAccessibilityService
 import rikka.core.ktx.unsafeLazy
 import java.net.ConnectException
 
@@ -46,6 +47,24 @@ class AdbPairingService : Service() {
         private const val remoteInputResultKey = "paring_code"
         private const val portKey = "paring_code"
 
+        @Volatile private var activeService: AdbPairingService? = null
+
+        internal fun hasLocalPairingSession(): Boolean = activeService?.isSearching() == true
+
+        internal fun localPairingPort(): Int? = activeService?.let {
+            if (it.isSearching()) it.pairingPort.takeIf { port -> port in 1..65535 } else null
+        }
+
+        /** In-process only, called by a consumed explicit accessibility session. */
+        internal fun submitAssistedCode(code: String, port: Int): Boolean {
+            val service = activeService ?: return false
+            if (!PairingAssistSettings.enabled() || localPairingPort() != port ||
+                !PairingAssistGate.isSixDigitCode(code)) return false
+            val notification = service.onInput(code, port)
+            service.getSystemService(NotificationManager::class.java).notify(notificationId, notification)
+            return true
+        }
+
         fun startIntent(context: Context): Intent {
             return Intent(context, AdbPairingService::class.java).setAction(startAction)
         }
@@ -61,7 +80,10 @@ class AdbPairingService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var adbMdns: AdbMdns? = null
-    private var pairingPort = -1
+    @Volatile private var pairingPort = -1
+
+    private fun isSearching(): Boolean = started && LocalNetworkAccess.granted(this) &&
+        PairingStatus.phase.value in setOf(PairingStatus.Phase.SEARCHING, PairingStatus.Phase.CODE_FOUND)
 
     private val observer = Observer<Int> { port ->
         if (PairingStatus.phase.value != PairingStatus.Phase.SEARCHING &&
@@ -75,12 +97,17 @@ class AdbPairingService : Service() {
             searchingNotification
         }
         getSystemService(NotificationManager::class.java).notify(notificationId, notification)
+        // NSD may resolve after the system dialog has already drawn its code.
+        if (port > 0) mainExecutor.execute {
+            MonetSUAccessibilityService.connection.value?.inspectPairingWindow()
+        }
     }
 
-    private var started = false
+    @Volatile private var started = false
 
     override fun onCreate() {
         super.onCreate()
+        activeService = this
 
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(
@@ -116,6 +143,7 @@ class AdbPairingService : Service() {
                 }
             }
             stopAction -> {
+                MonetSUAccessibilityService.connection.value?.cancelPairingAssist()
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
                 null
@@ -155,12 +183,17 @@ class AdbPairingService : Service() {
     }
 
     override fun onTimeout(startId: Int) {
+        MonetSUAccessibilityService.connection.value?.cancelPairingAssist()
         stopSearch()
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf(startId)
     }
 
     override fun onDestroy() {
+        if (activeService === this) {
+            activeService = null
+            MonetSUAccessibilityService.connection.value?.cancelPairingAssist()
+        }
         scope.cancel()
         stopSearch()
         PairingStatus.finishSearch()
@@ -174,6 +207,7 @@ class AdbPairingService : Service() {
     }
 
     private fun onInput(code: String, port: Int): Notification {
+        MonetSUAccessibilityService.connection.value?.cancelPairingAssist()
         if (PairingStatus.phase.value == PairingStatus.Phase.CONNECTING) return workingNotification
         PairingStatus.update(PairingStatus.Phase.CONNECTING)
         stopSearch()
@@ -181,7 +215,7 @@ class AdbPairingService : Service() {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val key = try {
-                        AdbKey(PreferenceAdbKeyStore(MonetSUSettings.getPreferences()), "monetsu")
+                        AdbKey(PreferenceAdbKeyStore(MonetSUSettings.getPreferences()), "monetsu", allowKeyCreation = true)
                     } catch (e: Exception) {
                         throw AdbKeyException(e)
                     }
@@ -197,7 +231,11 @@ class AdbPairingService : Service() {
                 }
             }
             result.fold(
-                onSuccess = { handleResult(it, null) },
+                onSuccess = { paired ->
+                    if (!paired) handleResult(false, null)
+                    else if (withContext(Dispatchers.IO) { PairingStatus.confirm() }) handleResult(true, null)
+                    else handleResult(false, AdbKeyException(IllegalStateException("Unable to persist wireless pairing")))
+                },
                 onFailure = { handleResult(false, it) }
             )
         }
@@ -211,7 +249,6 @@ class AdbPairingService : Service() {
         val text: String?
 
         if (success) {
-            PairingStatus.confirm()
             RuntimeLog.add("Wireless pairing succeeded")
             StartupJournal.record(StartupJournal.Event.PAIR_OK)
             Log.i(tag, "Pair succeed")

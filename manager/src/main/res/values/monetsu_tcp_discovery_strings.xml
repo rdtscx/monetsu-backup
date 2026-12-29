@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="ms_tcp_discover">Detect authorized local TCP ports</string>
     <string name="ms_tcp_discover_start">Detect local port and start</string>
     <string name="ms_tcp_discovering">Checking local port candidates…</string>
@@ -21,4 +21,8 @@
     <string name="ms_huawei_compat_title">Huawei compatibility startup</string>
     <string name="ms_huawei_compat_hint">For Huawei devices that still support Android apps and ADB (not native HarmonyOS) to try</string>
     <string name="ms_huawei_compat_detail">Connects only to a local ADB service already authorized for this app. It does not enable ports automatically or bypass system security. Devices without Android ADB are not supported</string>
+    <!-- New strings have all 12 declared locales, independently enforced by scripts/test_supported_locales.py. Inherited partial locales fall back to the default. -->
+    <string name="ms_tcp_legacy_title" tools:ignore="MissingTranslation">Legacy TCP startup (Huawei / HONOR)</string>
+    <string name="ms_tcp_legacy_help" tools:ignore="MissingTranslation">For devices without wireless debugging. Connect to an already enabled local TCP port (usually 5555). If it is closed, enable it using authorized USB ADB or the device settings first. Non-TLS ADB may be exposed to the network; use a trusted network. No port is opened automatically.</string>
+    <string name="ms_tcp_legacy_confirm" tools:ignore="MissingTranslation">Connect to this existing port? If the key is new, unlock the phone and approve Android’s RSA debugging prompt. No authorization is granted without the system’s approval</string>
 </resources>

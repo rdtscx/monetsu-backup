@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 import com.monetcarlos.monetsu.manager.*
 import com.monetcarlos.monetsu.manager.R
 import com.monetcarlos.monetsu.manager.dhizuku.DhizukuBridge
+import com.monetcarlos.monetsu.manager.dhizuku.DhizukuClient
 
 class DeviceOwnerActivity : SubpageActivity() {
     private enum class Owner(val label: Int) {
@@ -39,6 +40,7 @@ class DeviceOwnerActivity : SubpageActivity() {
     private var adminActive by mutableStateOf(false)
     private var managedProfile by mutableStateOf(false)
     private var bridgeEnabled by mutableStateOf(false)
+    private var rememberedDhizukuGrants by mutableStateOf<List<DhizukuClient>>(emptyList())
     private var removing by mutableStateOf(false)
     private var removalMessage by mutableStateOf<Int?>(null)
 
@@ -74,7 +76,38 @@ class DeviceOwnerActivity : SubpageActivity() {
                                 Description(stringResource(R.string.ms_dhizuku_bridge_scope))
                             }
                             Switch(bridgeEnabled, stringResource(R.string.ms_dhizuku_bridge), optimistic = false) { value ->
-                                identity.run { DhizukuBridge.setEnabled(value); bridgeEnabled = value }
+                                identity.run {
+                                    if (!DhizukuBridge.setEnabled(value)) {
+                                        Toast.makeText(this@DeviceOwnerActivity, R.string.ms_permission_update_failed, Toast.LENGTH_SHORT).show()
+                                    }
+                                    refreshDhizukuGrants()
+                                }
+                            }
+                        }
+                    }
+                    if (bridgeEnabled && rememberedDhizukuGrants.isNotEmpty()) {
+                        Block {
+                            Column(Modifier.padding(horizontal = ListRowInset, vertical = 16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Label(stringResource(R.string.ms_allow_always), 18, weight = FontWeight.SemiBold)
+                                Description(stringResource(R.string.ms_authorized_count, rememberedDhizukuGrants.size))
+                                rememberedDhizukuGrants.forEachIndexed { index, client ->
+                                    if (index > 0) Rule()
+                                    val name = remember(client) {
+                                        runCatching {
+                                            packageManager.getApplicationInfo(client.packageName, 0)
+                                                .loadLabel(packageManager).toString().lineSequence().first().take(80)
+                                        }.getOrDefault(client.packageName)
+                                    }
+                                    Label(name, 16, weight = FontWeight.SemiBold)
+                                    Description(client.packageName)
+                                    Action(stringResource(R.string.ms_batch_revoke), Modifier.fillMaxWidth(), danger = true) {
+                                        if (!DhizukuBridge.revoke(client.packageName)) {
+                                            Toast.makeText(this@DeviceOwnerActivity, R.string.ms_permission_update_failed, Toast.LENGTH_SHORT).show()
+                                        }
+                                        refreshDhizukuGrants()
+                                    }
+                                }
                             }
                         }
                     }
@@ -173,6 +206,11 @@ class DeviceOwnerActivity : SubpageActivity() {
             else admins.firstOrNull { policy.isProfileOwnerApp(it.packageName) }?.packageName
         adminActive = policy.isAdminActive(DhizukuBridge.admin(this))
         managedProfile = getSystemService(UserManager::class.java).isManagedProfile
+        refreshDhizukuGrants()
+    }
+
+    private fun refreshDhizukuGrants() {
+        rememberedDhizukuGrants = DhizukuBridge.persistentGrants(this)
         bridgeEnabled = DhizukuBridge.enabled()
     }
 
@@ -199,6 +237,7 @@ class DeviceOwnerActivity : SubpageActivity() {
                 // Revoke compatibility clients before relinquishing the role.
                 DhizukuBridge.setEnabled(false)
                 bridgeEnabled = false
+                rememberedDhizukuGrants = emptyList()
                 when {
                     clearDevice -> policy.clearDeviceOwnerApp(packageName)
                     clearProfile -> policy.clearProfileOwner(admin)

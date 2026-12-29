@@ -51,6 +51,9 @@ public final class OfflineStarter extends IOfflineStarter.Stub {
     public static void main(String[] args) throws Exception {
         if (Process.myUid() != 2000 || args.length != 2) return;
         int user = Integer.parseInt(args[0]);
+        // Watch before taking the lock or registering a framework observer.
+        // Death of system_server releases this process's FileLock naturally.
+        if (!SystemServiceLifetime.watch("package", "activity")) return;
         ApplicationInfo manager = PackageManagerApis.getApplicationInfoNoThrow(PACKAGE, 0, user);
         if (manager == null || !args[1].equals(manager.sourceDir)) return;
         File lockFile = new File("/data/local/tmp", "monetsu-offline-" + user + ".lock");

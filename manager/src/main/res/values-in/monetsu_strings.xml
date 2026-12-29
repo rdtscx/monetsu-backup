@@ -300,8 +300,6 @@
     <string name="ms_gender_personalization">Personalisasi gender</string>
     <string name="ms_gender_female">Perempuan</string>
     <string name="ms_gender_male">Laki-laki</string>
-    <string name="ms_gender_intersex">Interseks</string>
-    <string name="ms_gender_other">Lainnya</string>
     <string name="ms_gender_unset">Belum diatur</string>
     <string name="ms_service_subject_gender">Gender pengguna layanan · %1$s</string>
     <string name="ms_freeze_apps">Bekukan aplikasi</string>
@@ -525,9 +523,9 @@
     <string name="ms_status_notification_text">Ketuk untuk membuka MonetSU atau perluas notifikasi untuk opsi mulai</string>
     <string name="ms_dhizuku_bridge">Kompatibilitas Dhizuku</string>
     <string name="ms_dhizuku_bridge_hint">Pasang paket penanda untuk aplikasi yang mencari Dhizuku. Permintaan diproses MonetSU saat menjadi pemilik Android dan kompatibilitas aktif</string>
-    <string name="ms_dhizuku_bridge_scope">Izinkan klien yang disetujui menyembunyikan, menangguhkan, atau memulihkan aplikasi. Menonaktifkan menghapus izin sesi</string>
+    <string name="ms_dhizuku_bridge_scope">Izinkan klien yang disetujui menyembunyikan, menangguhkan, atau memulihkan aplikasi. Menonaktifkan menghapus semua izin sesi dan izin tersimpan</string>
     <string name="ms_dhizuku_conflict">Dhizuku atau stub lain dengan nama paket ini sudah terpasang</string>
-    <string name="ms_dhizuku_grant_hint">Izin sesi ini memungkinkan aplikasi menyembunyikan, menangguhkan, dan memulihkan aplikasi lewat peran pemilik MonetSU</string>
+    <string name="ms_dhizuku_grant_hint">Aplikasi ini dapat menyembunyikan, menangguhkan, atau memulihkan aplikasi yang memenuhi syarat lewat peran pemilik Android MonetSU. Selalu izinkan menyimpan akses untuk instalasi aplikasi ini hingga dicabut</string>
     <string name="ms_dhizuku_owner_required">Kompatibilitas Dhizuku memerlukan MonetSU sebagai pemilik Android. Lihat persyaratan penyiapan sebelum menjalankan perintah</string>
     <string name="ms_system_tools">Peralatan sistem</string>
     <string name="ms_system_tools_hint">Buka setelan baterai, aktifkan aplikasi yang didukung, atau kelola penurunan versi APK</string>

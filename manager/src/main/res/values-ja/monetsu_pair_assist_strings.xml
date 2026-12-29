@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ms_pair_assist_title">ユーザー補助によるワイヤレスペアリング</string>
+    <string name="ms_pair_assist_description">初期設定では無効です。補助ペアリングボタンを押した場合のみ、Android 設定に表示された6桁の ADB ペアリングコードと対応するポートを一度読み取ります。コードは保存・共有しません</string>
+    <string name="ms_pair_assist_open">補助ペアリングを開く</string>
+    <string name="ms_pair_assist_session_hint">60秒以内にシステム設定でペアリングコードによるデバイスのペア設定を選び、ダイアログを表示したままにしてください。MonetSU はシステム権限を自動承認しません</string>
+    <string name="ms_pair_assist_fallback">ペアリング補助は利用できません。6桁のコードを手動で入力してください</string>
+    <string name="ms_pair_assist_service_disclosure">ユーザーが操作するナビゲーションのショートカットを提供します。任意のワイヤレス ADB ペアリング補助は、明示的な要求後に Android 設定のコードと対応ポートのみ読み取ります。初期設定では無効で、コードは保存・共有しません</string>
+</resources>

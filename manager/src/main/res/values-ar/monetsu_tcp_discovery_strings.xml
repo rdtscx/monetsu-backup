@@ -21,4 +21,7 @@
     <string name="ms_huawei_compat_title">بدء متوافق مع Huawei</string>
     <string name="ms_huawei_compat_hint">لتجربته على أجهزة Huawei التي ما زالت تدعم تطبيقات Android وADB (باستثناء HarmonyOS الأصلي)</string>
     <string name="ms_huawei_compat_detail">يتصل فقط بخدمة ADB المحلية المصرح بها مسبقًا لهذا التطبيق. لا يفتح المنافذ تلقائيًا ولا يتجاوز حماية النظام. الأجهزة التي لا تدعم Android ADB غير مدعومة</string>
+    <string name="ms_tcp_legacy_title">بدء TCP التقليدي (Huawei / HONOR)</string>
+    <string name="ms_tcp_legacy_help">للأجهزة التي لا تحتوي على خيار التصحيح اللاسلكي. يتصل بمنفذ TCP المحلي المفتوح مسبقًا (عادة 5555). إذا كان مغلقًا، فعّله أولًا عبر USB ADB المصرح به أو إعدادات الجهاز. قد يكون ADB دون TLS مكشوفًا للشبكة؛ استخدم شبكة موثوقة فقط. لا يتم فتح المنفذ تلقائيًا</string>
+    <string name="ms_tcp_legacy_confirm">هل تريد الاتصال بالمنفذ الموجود؟ عند الاستخدام الأول افتح قفل الهاتف ووافق على طلب تصحيح RSA من نظام Android. لن يبدأ دون موافقة النظام</string>
 </resources>

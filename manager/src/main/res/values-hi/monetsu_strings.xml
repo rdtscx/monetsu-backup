@@ -300,8 +300,6 @@
     <string name="ms_gender_personalization">लिंग के अनुसार वैयक्तिकरण</string>
     <string name="ms_gender_female">महिला</string>
     <string name="ms_gender_male">पुरुष</string>
-    <string name="ms_gender_intersex">इंटरसेक्स</string>
-    <string name="ms_gender_other">अन्य</string>
     <string name="ms_gender_unset">सेट नहीं है</string>
     <string name="ms_service_subject_gender">सेवा प्राप्तकर्ता का लिंग · %1$s</string>
     <string name="ms_freeze_apps">ऐप्स फ़्रीज़ करें</string>
@@ -526,9 +524,9 @@
     <string name="ms_status_notification_text">MonetSU खोलने के लिए टैप करें या प्रारंभ विकल्पों के लिए सूचना विस्तृत करें</string>
     <string name="ms_dhizuku_bridge">Dhizuku संगतता</string>
     <string name="ms_dhizuku_bridge_hint">Dhizuku खोजने वाले क्लाइंट के लिए पैकेज मार्कर इंस्टॉल करें। जब MonetSU Android स्वामी है और संगतता चालू है, तो अनुरोध MonetSU से पूरे होते हैं</string>
-    <string name="ms_dhizuku_bridge_scope">स्वीकृत क्लाइंट को ऐप्स छिपाने या निलंबित करने और बहाल करने की अनुमति दें। इसे बंद करने से सत्र की अनुमतियाँ रद्द हो जाती हैं</string>
+    <string name="ms_dhizuku_bridge_scope">स्वीकृत क्लाइंट को ऐप्स छिपाने या निलंबित करने और बहाल करने की अनुमति दें। इसे बंद करने से सत्र की और सहेजी गई सभी अनुमतियाँ रद्द हो जाती हैं</string>
     <string name="ms_dhizuku_conflict">कोई दूसरा Dhizuku ऐप या संगतता स्टब इस पैकेज नाम का उपयोग कर रहा है</string>
-    <string name="ms_dhizuku_grant_hint">इस सत्र में ऐप को MonetSU की Android स्वामी भूमिका से ऐप्स छिपाने, निलंबित करने और बहाल करने की अनुमति है</string>
+    <string name="ms_dhizuku_grant_hint">यह ऐप MonetSU की Android स्वामी भूमिका के माध्यम से पात्र ऐप छिपा सकता है, निलंबित कर सकता है और बहाल कर सकता है। हमेशा अनुमति देने पर इस इंस्टॉल किए गए ऐप की अनुमति रद्द होने तक सहेजी रहती है</string>
     <string name="ms_dhizuku_owner_required">Dhizuku संगतता के लिए Android को MonetSU को स्वामी के रूप में प्रोविज़न करना होगा। कमांड चलाने से पहले Android की प्रोविज़निंग आवश्यकताएँ पूरी करें</string>
     <string name="ms_system_tools">सिस्टम टूल्स</string>
     <string name="ms_system_tools_hint">बैटरी सेटिंग खोलें, समर्थित ऐप्स सक्रिय करें या APK डाउनग्रेड प्रबंधित करें</string>

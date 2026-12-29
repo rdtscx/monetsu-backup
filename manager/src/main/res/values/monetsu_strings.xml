@@ -300,8 +300,6 @@
     <string name="ms_gender_personalization">Gender personalization</string>
     <string name="ms_gender_female">Female</string>
     <string name="ms_gender_male">Male</string>
-    <string name="ms_gender_intersex">Intersex</string>
-    <string name="ms_gender_other">Other</string>
     <string name="ms_gender_unset">Not set</string>
     <string name="ms_service_subject_gender">Service recipient’s gender · %1$s</string>
     <string name="ms_freeze_apps">Freeze apps</string>
@@ -526,9 +524,9 @@
     <string name="ms_status_notification_text">Tap to open MonetSU or expand the notification for startup options</string>
     <string name="ms_dhizuku_bridge">Dhizuku compatibility</string>
     <string name="ms_dhizuku_bridge_hint">Install the package marker for clients that look for Dhizuku. Requests use MonetSU when it is the Android owner and compatibility is enabled</string>
-    <string name="ms_dhizuku_bridge_scope">Allow approved clients to hide or suspend apps and restore them. Turning this off clears the session grants</string>
+    <string name="ms_dhizuku_bridge_scope">Allow approved clients to hide or suspend apps and restore them. Turning this off clears all session and saved grants</string>
     <string name="ms_dhizuku_conflict">Another Dhizuku app or compatibility stub already uses this package name</string>
-    <string name="ms_dhizuku_grant_hint">This session allows the app to hide, suspend and restore apps using MonetSU’s Android owner role</string>
+    <string name="ms_dhizuku_grant_hint">This app can hide, suspend and restore eligible apps through MonetSU’s Android owner role. Always allow remembers access for this installed app until revoked</string>
     <string name="ms_dhizuku_owner_required">Dhizuku compatibility requires Android to provision MonetSU as the owner. Follow the Android provisioning requirements before running the command</string>
     <string name="ms_system_tools">System tools</string>
     <string name="ms_system_tools_hint">Open battery settings, activate supported apps or manage APK downgrades</string>

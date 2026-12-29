@@ -21,4 +21,7 @@
     <string name="ms_huawei_compat_title">華為相容啟動</string>
     <string name="ms_huawei_compat_hint">主要供仍支援 Android 應用及 ADB 的華為裝置（非純血鴻蒙）嘗試使用</string>
     <string name="ms_huawei_compat_detail">僅連線至本應用已獲授權的本機 ADB 服務，不會自動開啟連接埠或繞過系統安全限制。不支援 Android ADB 的裝置無法使用</string>
+    <string name="ms_tcp_legacy_title">傳統 TCP 啟動（華為 / 榮耀）</string>
+    <string name="ms_tcp_legacy_help">適用於沒有無線偵錯入口的裝置，連接本機已開啟的 TCP 連接埠（通常為 5555）。若尚未開啟，請先透過已授權的電腦 USB ADB 或系統設定開啟。傳統 ADB 未加密，監聽可能對網路開放，請僅在可信網路使用，不會自動開啟連接埠</string>
+    <string name="ms_tcp_legacy_confirm">是否連接此現有連接埠？首次使用時請解鎖手機，在 Android 系統 RSA 偵錯授權視窗中確認，未經系統授權不會啟動</string>
 </resources>

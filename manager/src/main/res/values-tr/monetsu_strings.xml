@@ -300,8 +300,6 @@
     <string name="ms_gender_personalization">Cinsiyet kişiselleştirme</string>
     <string name="ms_gender_female">Kadın</string>
     <string name="ms_gender_male">Erkek</string>
-    <string name="ms_gender_intersex">İnterseks</string>
-    <string name="ms_gender_other">Diğer</string>
     <string name="ms_gender_unset">Belirtilmedi</string>
     <string name="ms_service_subject_gender">Hizmet kullanıcısının cinsiyeti · %1$s</string>
     <string name="ms_freeze_apps">Uygulamaları dondur</string>
@@ -526,9 +524,9 @@
     <string name="ms_status_notification_text">MonetSU’yu açmak için dokunun veya başlatma seçenekleri için bildirimi genişletin</string>
     <string name="ms_dhizuku_bridge">Dhizuku uyumluluğu</string>
     <string name="ms_dhizuku_bridge_hint">Dhizuku paketini arayan uygulamalar için uyumluluk paketini kurun. MonetSU sahip olduğunda ve uyumluluk açıldığında istekleri işler</string>
-    <string name="ms_dhizuku_bridge_scope">Onaylı istemciler uygulamaları gizleyebilir, askıya alabilir ve geri yükleyebilir. Kapatmak oturum izinlerini siler</string>
+    <string name="ms_dhizuku_bridge_scope">Onaylı istemciler uygulamaları gizleyebilir, askıya alabilir ve geri yükleyebilir. Kapatmak oturum izinlerini ve kaydedilen izinleri siler</string>
     <string name="ms_dhizuku_conflict">Bu paket adını başka bir Dhizuku uygulaması veya uyumluluk paketi kullanıyor</string>
-    <string name="ms_dhizuku_grant_hint">Bu oturumda uygulama, MonetSU’nun Android sahip rolüyle uygulamaları gizleyebilir, askıya alabilir ve geri yükleyebilir</string>
+    <string name="ms_dhizuku_grant_hint">Bu izinle uygulama, MonetSU’nun Android sahip rolü üzerinden uygun uygulamaları gizleyebilir, askıya alabilir ve geri yükleyebilir. Her zaman izin ver, izin iptal edilene kadar bu kuruluma ait erişimi saklar</string>
     <string name="ms_dhizuku_owner_required">Dhizuku uyumluluğu için MonetSU’yu Android sahibi olarak kurun. Komutu çalıştırmadan önce kurulum koşullarına bakın</string>
     <string name="ms_system_tools">Sistem araçları</string>
     <string name="ms_system_tools_hint">Pil ayarlarını açın, desteklenen uygulamaları etkinleştirin veya APK sürümünü düşürün</string>

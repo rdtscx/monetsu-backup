@@ -25,8 +25,16 @@ class DhizukuGrantActivity : LocalizedActivity() {
             finish()
             return
         }
-        fun finishRequest(approved: Boolean) {
-            reply(callback, approved && DhizukuBridge.authorize(this, client))
+        if (DhizukuBridge.persistentAuthorized(this, client)) {
+            reply(callback, true)
+            finish()
+            return
+        }
+        var sent = false
+        fun finishRequest(approved: Boolean, permanent: Boolean = false) {
+            if (sent) return
+            sent = true
+            reply(callback, approved && callback.isBinderAlive && DhizukuBridge.authorize(this, client, permanent))
             finish()
         }
         val appLabel = runCatching {
@@ -44,7 +52,10 @@ class DhizukuGrantActivity : LocalizedActivity() {
                             Label(stringResource(R.string.ms_allow_request, appLabel), 21, weight = FontWeight.Bold)
                         },
                         footer = {
-                            Action(stringResource(R.string.ms_allow_once), Modifier.fillMaxWidth(), primary = true) {
+                            Action(stringResource(R.string.ms_allow_always), Modifier.fillMaxWidth(), primary = true) {
+                                identity.run { finishRequest(true, permanent = true) }
+                            }
+                            Action(stringResource(R.string.ms_allow_once), Modifier.fillMaxWidth()) {
                                 identity.run { finishRequest(true) }
                             }
                             DismissAction(stringResource(R.string.ms_deny)) { finishRequest(false) }

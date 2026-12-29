@@ -21,4 +21,7 @@
     <string name="ms_huawei_compat_title">Startup kompatibilitas Huawei</string>
     <string name="ms_huawei_compat_hint">Untuk dicoba pada perangkat Huawei yang masih mendukung aplikasi Android dan ADB (bukan HarmonyOS native)</string>
     <string name="ms_huawei_compat_detail">Hanya terhubung ke layanan ADB lokal yang telah diotorisasi untuk aplikasi ini. Tidak membuka port secara otomatis atau melewati keamanan sistem. Perangkat tanpa Android ADB tidak didukung</string>
+    <string name="ms_tcp_legacy_title">Mulai TCP lama (Huawei / HONOR)</string>
+    <string name="ms_tcp_legacy_help">Untuk perangkat tanpa menu debugging nirkabel. Terhubung ke port TCP lokal yang sudah aktif (biasanya 5555). Jika tertutup, aktifkan dahulu dengan USB ADB yang diotorisasi atau pengaturan perangkat. ADB tanpa TLS mungkin terbuka ke jaringan; gunakan jaringan tepercaya saja. Port tidak dibuka secara otomatis</string>
+    <string name="ms_tcp_legacy_confirm">Hubungkan ke port yang ada? Pada penggunaan pertama, buka kunci ponsel dan setujui dialog debugging RSA Android. Tidak akan mulai tanpa otorisasi sistem</string>
 </resources>

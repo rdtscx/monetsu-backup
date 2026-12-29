@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.Build
+import android.view.WindowInsets
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -35,10 +36,26 @@ class StartupDiagnosticsActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title = getString(R.string.ms_crash_log)
+        // Android 15+ enforces edge-to-edge at our target SDK. Apply the same
+        // explicit inset handling on older supported versions to avoid double padding.
+        @Suppress("DEPRECATION")
+        window.setDecorFitsSystemWindows(false)
         val pad = (16 * resources.displayMetrics.density).toInt()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad, pad, pad)
+            setOnApplyWindowInsetsListener { view, insets ->
+                val safe = insets.getInsetsIgnoringVisibility(
+                    WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+                )
+                val padding = StartupDiagnosticsPadding.withInsets(
+                    pad, safe.left, safe.top, safe.right, safe.bottom
+                )
+                // Recompute from the original margin on every dispatch; rotations
+                // or repeated insets must never accumulate additional padding.
+                view.setPadding(padding.left, padding.top, padding.right, padding.bottom)
+                insets
+            }
         }
         root.addView(TextView(this).apply {
             text = getString(R.string.ms_crash_log)
@@ -75,6 +92,7 @@ class StartupDiagnosticsActivity : Activity() {
         }
         button(R.string.ms_close) { finish() }
         setContentView(root)
+        root.requestApplyInsets()
         refresh()
     }
 

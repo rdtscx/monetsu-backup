@@ -58,6 +58,25 @@ CI checks source builds and available automated tests without official credentia
 
 ## Localization Lint debt / 本地化检查说明
 
-The Android Lint baseline records 880 pre-existing missing-translation findings in inherited partial locale resources (including Android’s Indonesian id/in alias split). It does not suppress permission, API, security, quantity or other code findings. Existing partial translations are retained rather than removed or replaced with English placeholders. The 12 languages declared in `monetsu_locales.xml` are independently checked by `scripts/test_supported_locales.py` on CI; additions must cover those languages. New findings fail Lint. Reduce the baseline as inherited translations are completed; do not automatically refresh it. A green check does not imply complete translation into all inherited languages or independent security certification.
+The Android Lint baseline records the remaining pre-existing missing-translation findings in inherited partial locale resources (including Android’s Indonesian id/in alias split). It does not suppress permission, API, security, quantity or other code findings. Existing partial translations are retained rather than removed or replaced with English placeholders. The 12 languages declared in `monetsu_locales.xml` are independently checked by `scripts/test_supported_locales.py` on CI; additions must cover those languages. New findings fail Lint. Reduce the baseline as inherited translations are completed; do not automatically refresh it. A green check does not imply complete translation into all inherited languages or independent security certification.
 
-Android Lint 基线仅记录 880 项已有的上游非完整语言翻译告警（含印尼语 id/in 别名差异），保留现有部分翻译，不关闭权限、API、安全、复数等检查。CI 对正式支持的 12 种语言另行执行完整性回归检查；新增问题仍会导致检查失败。欢迎逐步补齐旧翻译并缩减基线，不自动扩大基线范围。检查通过不代表所有继承语言均已翻译或通过独立安全认证
+Android Lint 基线仅记录已有的上游非完整语言翻译告警（含印尼语 id/in 别名差异），保留现有部分翻译，不关闭权限、API、安全、复数等检查。CI 对正式支持的 12 种语言另行执行完整性回归检查；新增问题仍会导致检查失败。欢迎逐步补齐旧翻译并缩减基线，不自动扩大基线范围。检查通过不代表所有继承语言均已翻译或通过独立安全认证
+
+
+## 启动、授权及独立诊断回归 / Startup, authorization and standalone diagnostics regression
+
+以下是新增改动应覆盖的测试场景，不代表所有系统已实测通过
+
+- Root/ADB：在授权测试设备验证软重启后系统 Binder 死亡、旧服务和离线助手退出、保持已启用的自启策略；手动重启只允许对明确识别的同安装实例进行一次恢复，不影响其他进程。验证正常连接、未授权、拒绝、进程已替换及系统不支持安全 PID 描述符时的失败路径
+- TLS：比较重启前后的 ADB 公钥指纹（不得记录私钥）、端口变化、系统尚未解锁、临时 Keystore 失败、主动撤销后手动配对；临时失败不能覆盖旧密钥或清除配对记录
+- 传统 TCP：在支持 Android ADB 的华为/荣耀设备，验证本机现有监听、系统 RSA 授权允许/拒绝、无认证监听拒绝、无端口提示、重新启动后的重连；不得自动开放端口，测试仅用可信网络
+- 独立闪退日志：验证状态栏、横屏刘海、导航栏与固定按钮，不依赖主应用玻璃渲染
+- Dhizuku：验证明确长期授权、仅本次允许、拒绝、撤销、应用重装/签名变化、用户未解锁及所有者身份丢失；仅使用测试应用，不扩展兼容 API 权限范围
+
+These are required regression cases, not claims of completed device testing: framework soft restart, exact-process recovery and refusal paths; TLS key stability across unlock/reboot and transient failures; explicit local TCP RSA approval, refusal and remembered-port reconnection; standalone diagnostics system insets; and Dhizuku one-time/persistent consent, revocation and package identity changes. Verify applicable OEM behaviors on authorized real devices and record untested cases.
+
+New product strings are translated into all 12 declared languages and independently checked by `scripts/test_supported_locales.py`. A narrowly scoped `tools:ignore="MissingTranslation"` on newly introduced default strings permits fallback only for inherited partial, undeclared locales without increasing historical baseline entries. Other Lint issues remain enforced; the declared-locale check still fails on missing translations.
+
+- 无障碍辅助配对：默认关闭，用户明确开启并主动发起后仅验证可信系统设置界面的本机配对码；测试窗口来源、端口不匹配、过期、重复、锁屏和禁用状态，手动输入仍可用，不采集其他窗口内容或自动点击系统权限确认
+
+Accessibility pairing assistance: test disabled-by-default, explicit one-shot initiation, trusted Settings identity, matching local port, expiry, lock, cancellation, and manual fallback. No capture outside the scoped session and no automatic permission confirmation.

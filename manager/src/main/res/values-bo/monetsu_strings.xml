@@ -300,8 +300,6 @@
     <string name="ms_gender_personalization">ཕོ་མོའི་དབྱེ་བ་སྒེར་གཅོད།</string>
     <string name="ms_gender_female">བུད་མེད།</string>
     <string name="ms_gender_male">ཕོ།</string>
-    <string name="ms_gender_intersex">ཕོ་མོའི་བར་གྱི་འབྲེལ་བ།</string>
-    <string name="ms_gender_other">གཞན།</string>
     <string name="ms_gender_unset">སྒྲིག་མེད།</string>
     <string name="ms_service_subject_gender">ཞབས་ཞུ་ཐོབ་མཁན་གྱི་ཕོ་མོ། · %1$s</string>
     <string name="ms_freeze_apps">མཉེན་ཆས་འཁྱགས་པ།</string>
@@ -525,9 +523,9 @@
     <string name="ms_status_notification_text">MonetSU ཁ་འབྱེད་དམ་བརྡ་ཐོ་བཀྲམ་ནས་འགོ་འཛུགས་ཐབས་ལ་ལྟ།</string>
     <string name="ms_dhizuku_bridge">Dhizuku མཐུན་སྒྲིག་ཞབས་ཞུ།</string>
     <string name="ms_dhizuku_bridge_hint">Dhizuku འཚོལ་མཁན་ལ་ཐུམ་བསྒར། MonetSU བདག་པོར་བསྐོས་ནས་ཞབས་ཞུ་ཁ་ཕྱེ་ན་རེ་ཞུ་བསྒྲུབ།</string>
-    <string name="ms_dhizuku_bridge_scope">དབང་ཆ་ཐོབ་པའི་མཉེན་ཆས་ལ་སྦ་བ་དང་། མཚམས་འཇོག སླར་གསོ་བཅས་ཆོག སྒོ་བརྒྱབ་ན་དབང་ཆ་སུབ།</string>
+    <string name="ms_dhizuku_bridge_scope">དབང་ཆ་ཐོབ་པའི་མཉེན་ཆས་ལ་སྦ་བ་དང་། མཚམས་འཇོག སླར་གསོ་བཅས་ཆོག སྒོ་བརྒྱབ་ན་ཐེངས་འདིའི་དབང་ཆ་དང་ཉར་ཚགས་བྱས་པའི་དབང་ཆ་ཚང་མ་སུབ།</string>
     <string name="ms_dhizuku_conflict">ཐུམ་མིང་འདི་སྤྱོད་པའི་ Dhizuku ཡང་ན་མཐུན་སྒྲིག་ཐུམ་གཞན་བསྒར་ཟིན།</string>
-    <string name="ms_dhizuku_grant_hint">དབང་ཆ་འདིས་ཐེངས་འདིར་ MonetSU བརྒྱུད་མཉེན་ཆས་སྦ་བ་དང་། མཚམས་འཇོག སླར་གསོ་བཅས་ཆོག</string>
+    <string name="ms_dhizuku_grant_hint">དབང་ཆ་འདིས་ MonetSU བརྒྱུད་མཉེན་ཆས་སྦ་བ་དང་། མཚམས་འཇོག སླར་གསོ་བཅས་ཆོག རྟག་ཏུ་ཆོག་མཆན་སྤྲད་ན་ཕྱིར་བསྡུ་མ་བྱས་བར་མཉེན་ཆས་འདིའི་དབང་ཆ་ཉར་ཚགས་བྱེད།</string>
     <string name="ms_dhizuku_owner_required">Dhizuku མཐུན་སྒྲིག་ལ་ Android ཡིས་ MonetSU བདག་པོར་སྒྲིག་དགོས། བཀའ་ཚིག་མ་སྤྱད་གོང་ཆ་རྐྱེན་ལ་ལྟ།</string>
     <string name="ms_system_tools">མ་ལག་གི་ལག་ཆ།</string>
     <string name="ms_system_tools_hint">གློག་རྫས་སྒྲིག་སྟངས་ཁ་ཕྱེ། མཉེན་ཆས་འགོ་འཛུགས་སམ་ APK པར་གཞི་སྒྱུར།</string>

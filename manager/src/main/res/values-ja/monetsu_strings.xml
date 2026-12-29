@@ -300,8 +300,6 @@
     <string name="ms_gender_personalization">性別のパーソナライズ</string>
     <string name="ms_gender_female">女性</string>
     <string name="ms_gender_male">男性</string>
-    <string name="ms_gender_intersex">インターセックス</string>
-    <string name="ms_gender_other">その他</string>
     <string name="ms_gender_unset">未設定</string>
     <string name="ms_service_subject_gender">サービス対象者の性別 · %1$s</string>
     <string name="ms_freeze_apps">アプリを凍結</string>
@@ -526,9 +524,9 @@
     <string name="ms_status_notification_text">タップして MonetSU を開くか、通知を展開して起動オプションを表示します</string>
     <string name="ms_dhizuku_bridge">Dhizuku 互換</string>
     <string name="ms_dhizuku_bridge_hint">Dhizuku を探すクライアント用のパッケージマーカーをインストールします。Android のオーナーが MonetSU で、互換機能が有効な場合、要求は MonetSU で処理されます</string>
-    <string name="ms_dhizuku_bridge_scope">承認済みクライアントにアプリの非表示化、一時停止、復元を許可します。これを無効にするとセッションの許可が消去されます</string>
+    <string name="ms_dhizuku_bridge_scope">承認済みクライアントにアプリの非表示化、一時停止、復元を許可します。無効にするとセッションと保存済みの許可がすべて消去されます</string>
     <string name="ms_dhizuku_conflict">別の Dhizuku アプリまたは互換スタブが既にこのパッケージ名を使用しています</string>
-    <string name="ms_dhizuku_grant_hint">このセッションでは MonetSU の Android オーナー権限によるアプリの非表示化、一時停止、復元を許可します</string>
+    <string name="ms_dhizuku_grant_hint">このアプリは MonetSU の Android オーナー権限により、対象アプリの非表示化、一時停止、復元を実行できます。常に許可すると、取り消すまで現在のインストールに対する許可が保持されます</string>
     <string name="ms_dhizuku_owner_required">Dhizuku 互換には Android で MonetSU をオーナーとしてプロビジョニングする必要があります。コマンドを実行する前に Android のプロビジョニング要件に従ってください</string>
     <string name="ms_system_tools">システムツール</string>
     <string name="ms_system_tools_hint">バッテリー設定を開く、対応アプリを有効化する、APK のダウングレードを管理する</string>

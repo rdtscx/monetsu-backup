@@ -7,6 +7,7 @@ import com.monetcarlos.monetsu.manager.AppLanguage
 import com.monetcarlos.monetsu.manager.DockTab
 import com.monetcarlos.monetsu.manager.InterfaceSettings
 import com.monetcarlos.monetsu.manager.MonetSUSettings
+import com.monetcarlos.monetsu.manager.ServiceSubjectGender
 import com.monetcarlos.monetsu.manager.UpdateChannel
 import com.monetcarlos.monetsu.manager.UpdateFeed
 import kotlinx.coroutines.Dispatchers
@@ -53,7 +54,7 @@ internal object SettingsBackup {
             for ((key, default) in brightnessDefaults) put(key, preferences.getInt(key, default))
             for (color in AccentPreference.entries) put(color.key, preferences.getString(color.key, "").orEmpty())
             put(MonetSUSettings.LANGUAGE, AppLanguage.current(context).tag)
-            put(GENDER_KEY, preferences.getString(GENDER_KEY, "UNSET"))
+            put(GENDER_KEY, ServiceSubjectGender.fromStored(preferences.getString(GENDER_KEY, null)).name)
             put(DOCK_KEY, JSONArray(preferences.getStringSet(DOCK_KEY, emptySet()).orEmpty().toList()))
             put(UpdateFeed.CHANNEL, UpdateFeed.channel().name)
             for (key in boolKeys) if (preferences.contains(key)) put(key, preferences.getBoolean(key, false))
@@ -125,7 +126,7 @@ internal object SettingsBackup {
                 .putInt(InterfaceSettings.DIFFUSION, diffusion)
                 .putInt(MonetSUSettings.NIGHT_MODE, night)
                 .putString(MonetSUSettings.LANGUAGE, language.tag)
-                .putString(GENDER_KEY, gender)
+                .putString(GENDER_KEY, ServiceSubjectGender.fromStored(gender).name)
                 .putStringSet(DOCK_KEY, dock)
                 .putString(UpdateFeed.CHANNEL, update)
             for ((key, default) in brightnessDefaults) {

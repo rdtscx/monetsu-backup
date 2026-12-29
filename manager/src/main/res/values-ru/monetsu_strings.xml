@@ -300,8 +300,6 @@
     <string name="ms_gender_personalization">Настройка пола</string>
     <string name="ms_gender_female">Женский</string>
     <string name="ms_gender_male">Мужской</string>
-    <string name="ms_gender_intersex">Интерсекс</string>
-    <string name="ms_gender_other">Другое</string>
     <string name="ms_gender_unset">Не указан</string>
     <string name="ms_service_subject_gender">Пол пользователя сервиса · %1$s</string>
     <string name="ms_freeze_apps">Заморозка приложений</string>
@@ -528,9 +526,9 @@
     <string name="ms_status_notification_text">Нажмите, чтобы открыть MonetSU, или разверните уведомление для выбора запуска</string>
     <string name="ms_dhizuku_bridge">Совместимость с Dhizuku</string>
     <string name="ms_dhizuku_bridge_hint">Установите заглушку для приложений, ищущих Dhizuku. MonetSU обрабатывает запросы после настройки владельцем и включения совместимости</string>
-    <string name="ms_dhizuku_bridge_scope">Разрешить одобренным клиентам скрывать, приостанавливать и восстанавливать приложения. Отключение сбросит разрешения сеанса</string>
+    <string name="ms_dhizuku_bridge_scope">Одобренные клиенты могут скрывать, приостанавливать и восстанавливать приложения. Отключение сбрасывает разрешения сеанса и все сохранённые разрешения</string>
     <string name="ms_dhizuku_conflict">Это имя пакета уже использует Dhizuku или другая заглушка</string>
-    <string name="ms_dhizuku_grant_hint">На время сеанса приложение сможет скрывать, приостанавливать и восстанавливать приложения через роль владельца MonetSU</string>
+    <string name="ms_dhizuku_grant_hint">Это приложение сможет скрывать, приостанавливать и восстанавливать подходящие приложения через роль владельца MonetSU. При постоянном разрешении доступ сохраняется для этой установки приложения до его отзыва</string>
     <string name="ms_dhizuku_owner_required">Для совместимости с Dhizuku нужно назначить MonetSU владельцем Android. Перед запуском команды проверьте требования</string>
     <string name="ms_system_tools">Системные инструменты</string>
     <string name="ms_system_tools_hint">Откройте настройки батареи, активируйте поддерживаемые приложения или установите старую версию APK</string>

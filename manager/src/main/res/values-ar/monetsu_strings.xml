@@ -300,8 +300,6 @@
     <string name="ms_gender_personalization">تخصيص الجنس</string>
     <string name="ms_gender_female">أنثى</string>
     <string name="ms_gender_male">ذكر</string>
-    <string name="ms_gender_intersex">ثنائي الجنس</string>
-    <string name="ms_gender_other">أخرى</string>
     <string name="ms_gender_unset">غير محدد</string>
     <string name="ms_service_subject_gender">جنس مستخدم الخدمة · %1$s</string>
     <string name="ms_freeze_apps">تجميد التطبيقات</string>
@@ -530,9 +528,9 @@
     <string name="ms_status_notification_text">اضغط لفتح MonetSU أو وسّع الإشعار لخيارات التشغيل</string>
     <string name="ms_dhizuku_bridge">توافق Dhizuku</string>
     <string name="ms_dhizuku_bridge_hint">ثبّت حزمة التوافق للتطبيقات التي تبحث عن Dhizuku. يعالج MonetSU الطلبات بعد تفعيله كمالك وتمكين التوافق</string>
-    <string name="ms_dhizuku_bridge_scope">اسمح للعملاء المعتمدين بإخفاء التطبيقات أو تعليقها واستعادتها. يؤدي الإيقاف إلى مسح أذونات الجلسة</string>
+    <string name="ms_dhizuku_bridge_scope">يمكن للعملاء المعتمدين إخفاء التطبيقات أو تعليقها واستعادتها. يؤدي الإيقاف إلى مسح أذونات الجلسة والأذونات المحفوظة كلها</string>
     <string name="ms_dhizuku_conflict">يوجد تطبيق أو حزمة توافق أخرى بالاسم نفسه</string>
-    <string name="ms_dhizuku_grant_hint">يتيح هذا الإذن للتطبيق إخفاء التطبيقات وتعليقها واستعادتها عبر مالك Android خلال الجلسة</string>
+    <string name="ms_dhizuku_grant_hint">يتيح هذا الإذن للتطبيق إخفاء التطبيقات المؤهلة أو تعليقها واستعادتها عبر صفة MonetSU كمالك في Android. يحتفظ خيار السماح دائمًا بإذن هذا التطبيق المثبّت حتى إلغائه</string>
     <string name="ms_dhizuku_owner_required">يتطلب توافق Dhizuku إعداد MonetSU كمالك في Android. راجع شروط الإعداد قبل تنفيذ الأمر</string>
     <string name="ms_system_tools">أدوات النظام</string>
     <string name="ms_system_tools_hint">افتح إعدادات البطارية أو فعّل التطبيقات المدعومة أو أدر خفض إصدار APK</string>

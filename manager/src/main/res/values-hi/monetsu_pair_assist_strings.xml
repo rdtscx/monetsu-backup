@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ms_pair_assist_title">वायरलेस पेयरिंग में सुलभता सहायता</string>
+    <string name="ms_pair_assist_description">डिफ़ॉल्ट रूप से बंद है। सहायता बटन दबाने पर ही सुलभता Android सेटिंग में दिख रहा छह अंकों का ADB पेयरिंग कोड और संबंधित पोर्ट एक बार पढ़ती है। कोड सहेजा या साझा नहीं किया जाता</string>
+    <string name="ms_pair_assist_open">पेयरिंग सहायता खोलें</string>
+    <string name="ms_pair_assist_session_hint">60 सेकंड के भीतर सिस्टम सेटिंग में पेयरिंग कोड से डिवाइस पेयर करें चुनें और डायलॉग को खुला रखें। MonetSU सिस्टम अनुमतियों को अपने आप स्वीकार नहीं करता</string>
+    <string name="ms_pair_assist_fallback">पेयरिंग सहायता उपलब्ध नहीं है। छह अंकों का कोड स्वयं दर्ज करें</string>
+    <string name="ms_pair_assist_service_disclosure">उपयोगकर्ता द्वारा शुरू किए गए नेविगेशन शॉर्टकट। वैकल्पिक वायरलेस ADB पेयरिंग सहायता स्पष्ट अनुरोध के बाद Android सेटिंग में केवल पेयरिंग कोड और संबंधित पोर्ट पढ़ती है। डिफ़ॉल्ट रूप से बंद; कोड सहेजा या साझा नहीं किया जाता</string>
+</resources>

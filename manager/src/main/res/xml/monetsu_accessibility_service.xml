@@ -2,5 +2,6 @@
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:canPerformGestures="false"
-    android:canRetrieveWindowContent="false"
-    android:description="@string/ms_accessibility_mode_description" />
+    android:canRetrieveWindowContent="true"
+    android:packageNames="com.android.settings"
+    android:description="@string/ms_pair_assist_service_disclosure" />

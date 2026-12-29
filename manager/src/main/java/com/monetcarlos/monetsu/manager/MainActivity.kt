@@ -186,6 +186,7 @@ private enum class Sheet(@StringRes val title: Int) {
     STARTUP_OPTIONS(R.string.ms_start_methods),
     DEBUG_STATUS(R.string.ms_debug_status),
     HUAWEI_COMPAT(R.string.ms_huawei_compat_title),
+    LEGACY_TCP(R.string.ms_tcp_legacy_title),
     ABOUT(R.string.ms_about),
     LICENSES(R.string.ms_licenses),
     APP_STATUS_FILTER(R.string.ms_app_status_filter),
@@ -503,8 +504,10 @@ class MainActivity : LocalizedActivity() {
         bootMode = BootStartupJob.currentMode(this)
         appearance = Appearance.entries.first { it.nightMode == MonetSUSettings.getNightMode() }
         val savedGender = preferences.getString(SERVICE_SUBJECT_GENDER_KEY, null)
-        serviceSubjectGender = ServiceSubjectGender.entries.firstOrNull { it.name == savedGender }
-            ?: ServiceSubjectGender.UNSET
+        serviceSubjectGender = ServiceSubjectGender.fromStored(savedGender)
+        if (savedGender != null && savedGender != serviceSubjectGender.name) {
+            preferences.edit().putString(SERVICE_SUBJECT_GENDER_KEY, serviceSubjectGender.name).apply()
+        }
         iconStyle = LauncherIcons.current()
         configuredWirelessPort = MonetSUSettings.getWirelessPort()
         updateChannel = UpdateFeed.channel()
@@ -2245,8 +2248,8 @@ class MainActivity : LocalizedActivity() {
         }
     }
 
-    private class TcpPanelState {
-        var portText by mutableStateOf(TcpDebugging.configuredPort().toString())
+    private class TcpPanelState(initialPort: Int = TcpDebugging.configuredPort()) {
+        var portText by mutableStateOf(initialPort.toString())
         var random by mutableStateOf(TcpDebugging.random())
         var recorded by mutableStateOf(runCatching { TcpDebugging.recordedPort() }.getOrNull())
         var selected by mutableStateOf(runCatching { TcpDebugging.selectedPort() }.getOrNull())
@@ -2259,7 +2262,7 @@ class MainActivity : LocalizedActivity() {
     }
 
     @Composable
-    private fun TcpDebuggingPanel(state: TcpPanelState) = with(state) {
+    private fun TcpDebuggingPanel(state: TcpPanelState, legacyOnly: Boolean = false) = with(state) {
         fun refreshState() {
             recorded = TcpDebugging.recordedPort()
             selected = TcpDebugging.selectedPort()
@@ -2286,8 +2289,8 @@ class MainActivity : LocalizedActivity() {
                         }
                         2 -> {
                             val chosen = requireNotNull(port)
-                            TcpDebugging.setConfiguration(chosen, random)
-                            TcpDebugging.useExisting(chosen)
+                            TcpDebugging.useExisting(chosen, allowEnrollment = legacyOnly)
+                            TcpDebugging.setConfiguration(chosen, if (legacyOnly) false else random)
                         }
                         3 -> TcpDebugging.deactivate()
                         4 -> if (!TcpDebugging.verify()) result = R.string.ms_tcp_unverified
@@ -2314,7 +2317,7 @@ class MainActivity : LocalizedActivity() {
         Block {
             Column(Modifier.padding(horizontal = ListRowInset, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Label(stringResource(R.string.ms_tcp_mode), 18, weight = FontWeight.SemiBold)
-                Description(stringResource(R.string.ms_tcp_warning))
+                Description(stringResource(if (legacyOnly) R.string.ms_tcp_legacy_help else R.string.ms_tcp_warning))
                 val current = recorded
                 Label(if (current == null) stringResource(R.string.ms_tcp_off)
                     else if (selected == null) stringResource(R.string.ms_tcp_pending, current)
@@ -2322,37 +2325,44 @@ class MainActivity : LocalizedActivity() {
                 if (busy) Description(stringResource(R.string.ms_waiting_service))
                 result?.let { Description(stringResource(it)) }
                 if (!busy && current == null) {
-                    ToolAction(stringResource(R.string.ms_tcp_discover)) { action = 5 }
+                    if (!legacyOnly) ToolAction(stringResource(R.string.ms_tcp_discover)) { action = 5 }
                     Label(stringResource(R.string.ms_tcp_fixed_port), 15)
                     InputFrame {
                         GlasmioTextField(portText, { portText = it.filter(Char::isDigit).take(5) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (!legacyOnly) Row(verticalAlignment = Alignment.CenterVertically) {
                         Label(stringResource(R.string.ms_tcp_random), 15, modifier = Modifier.weight(1f))
                         Switch(random, stringResource(R.string.ms_tcp_random)) { random = it }
                     }
                     if (validPort != null) {
-                        ToolAction(stringResource(R.string.ms_tcp_open)) { action = 1 }
+                        if (!legacyOnly) ToolAction(stringResource(R.string.ms_tcp_open)) { action = 1 }
                         ToolAction(stringResource(R.string.ms_tcp_use_existing)) { action = 2 }
                     } else Description(stringResource(R.string.ms_tcp_invalid_port))
                 } else if (!busy && current != null) {
+                    if (legacyOnly && selected != null && service == null) {
+                        Action(stringResource(R.string.ms_start_service), Modifier.fillMaxWidth(), primary = true) {
+                            launchWirelessStarter(replaceRunning = false)
+                        }
+                    }
                     Action(stringResource(R.string.ms_refresh), Modifier.fillMaxWidth()) { perform(4) }
                     if (persisted == null) {
                         Action(stringResource(if (owned) R.string.ms_tcp_close else R.string.ms_tcp_unselect), Modifier.fillMaxWidth(), danger = owned) { action = 3 }
                     }
                 }
-                Rule()
-                Label(stringResource(R.string.ms_tcp_persist), 18, weight = FontWeight.SemiBold)
-                Description(stringResource(R.string.ms_tcp_persist_hint))
-                val persistentPort = persisted
-                if (persistentPort != null) {
-                    Label(stringResource(if (persistVerified) R.string.ms_tcp_persist_recorded else R.string.ms_tcp_persist_pending, persistentPort), 15, accent())
-                    if (!busy) Action(stringResource(R.string.ms_tcp_persist_disable), Modifier.fillMaxWidth(), danger = true) { action = 7 }
-                } else if (!busy && owned && selected != null) {
-                    Action(stringResource(R.string.ms_tcp_persist_enable), Modifier.fillMaxWidth()) { action = 6 }
-                } else if (!busy) {
-                    Description(stringResource(R.string.ms_tcp_persist_owned_required))
+                if (!legacyOnly) {
+                    Rule()
+                    Label(stringResource(R.string.ms_tcp_persist), 18, weight = FontWeight.SemiBold)
+                    Description(stringResource(R.string.ms_tcp_persist_hint))
+                    val persistentPort = persisted
+                    if (persistentPort != null) {
+                        Label(stringResource(if (persistVerified) R.string.ms_tcp_persist_recorded else R.string.ms_tcp_persist_pending, persistentPort), 15, accent())
+                        if (!busy) Action(stringResource(R.string.ms_tcp_persist_disable), Modifier.fillMaxWidth(), danger = true) { action = 7 }
+                    } else if (!busy && owned && selected != null) {
+                        Action(stringResource(R.string.ms_tcp_persist_enable), Modifier.fillMaxWidth()) { action = 6 }
+                    } else if (!busy) {
+                        Description(stringResource(R.string.ms_tcp_persist_owned_required))
+                    }
                 }
             }
         }
@@ -2379,7 +2389,7 @@ class MainActivity : LocalizedActivity() {
                 ) {
                     Description(stringResource(when (action) {
                         1 -> R.string.ms_tcp_open_confirm
-                        2 -> R.string.ms_tcp_existing_confirm
+                        2 -> if (legacyOnly) R.string.ms_tcp_legacy_confirm else R.string.ms_tcp_existing_confirm
                         5 -> R.string.ms_tcp_discover_hint
                         6 -> R.string.ms_tcp_persist_warning
                         7 -> R.string.ms_tcp_persist_disable_confirm
@@ -2478,7 +2488,9 @@ class MainActivity : LocalizedActivity() {
     }
 
     private fun launchWirelessStarter(replaceRunning: Boolean) = identity.run {
-        val port = optionalStatus("tcp-status") { TcpDebugging.selectedPort() }
+        val port = optionalStatus("tcp-status") {
+            TcpDebugging.selectedPort() ?: TcpDebugging.rememberedPort().takeIf { TcpDebugging.hasAuthorization() }
+        }
         if (com.monetcarlos.monetsu.manager.diagnostics.StartupInitializationPolicy.needsDiscoveryPermission(
                 port, MonetSUSettings.getWirelessPort(),
                 optionalStatus("local-network-required") { LocalNetworkAccess.required(this) },
@@ -2817,12 +2829,12 @@ class MainActivity : LocalizedActivity() {
                             )
                             OptionNote(stringResource(R.string.ms_display_mode_hint))
                             Label(stringResource(R.string.ms_gender_first_title), 17, weight = FontWeight.SemiBold)
-                            ChoiceOptions(ServiceSubjectGender.optionsFor(LocalConfiguration.current.locales[0]), serviceSubjectGender,
+                            ChoiceOptions(ServiceSubjectGender.entries, serviceSubjectGender,
                                 label = { stringResource(it.label) }, onSelect = ::saveServiceSubjectGender)
                             OptionNote(stringResource(R.string.ms_gender_first_hint))
                         }
                         Sheet.SERVICE_SUBJECT_GENDER -> {
-                            ChoiceOptions(ServiceSubjectGender.optionsFor(LocalConfiguration.current.locales[0]), serviceSubjectGender,
+                            ChoiceOptions(ServiceSubjectGender.entries, serviceSubjectGender,
                                 label = { stringResource(it.label) }
                             ) { option ->
                                 saveServiceSubjectGender(option)
@@ -2887,6 +2899,10 @@ class MainActivity : LocalizedActivity() {
                             Description(stringResource(R.string.ms_huawei_compat_hint), color = ink())
                             Description(stringResource(R.string.ms_huawei_compat_detail))
                             Block {
+                                Line(stringResource(R.string.ms_tcp_legacy_title), stringResource(R.string.ms_tcp_legacy_help)) {
+                                    openSheet(Sheet.LEGACY_TCP)
+                                }
+                                Rule()
                                 if (service != null) {
                                     Description(stringResource(R.string.ms_no_wifi_running),
                                         modifier = Modifier.padding(16.dp))
@@ -2907,6 +2923,10 @@ class MainActivity : LocalizedActivity() {
                                     openSheet(Sheet.COMPUTER)
                                 }
                             }
+                        }
+                        Sheet.LEGACY_TCP -> {
+                            val legacyPanel = remember { TcpPanelState(TcpDebugging.rememberedPort() ?: 5555) }
+                            TcpDebuggingPanel(legacyPanel, legacyOnly = true)
                         }
                         Sheet.WIRELESS_PORT -> {
                             var input by remember(page) { mutableStateOf(configuredWirelessPort?.toString().orEmpty()) }

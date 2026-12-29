@@ -300,8 +300,6 @@
     <string name="ms_gender_personalization">性別個人化</string>
     <string name="ms_gender_female">女性</string>
     <string name="ms_gender_male">男性</string>
-    <string name="ms_gender_intersex">雙性</string>
-    <string name="ms_gender_other">其他</string>
     <string name="ms_gender_unset">未設定</string>
     <string name="ms_service_subject_gender">服務對象性別 · %1$s</string>
     <string name="ms_freeze_apps">凍結應用程式</string>
@@ -525,9 +523,9 @@
     <string name="ms_status_notification_text">點選開啟 MonetSU，或展開通知查看啟動方式</string>
     <string name="ms_dhizuku_bridge">Dhizuku 相容服務</string>
     <string name="ms_dhizuku_bridge_hint">安裝存根供按套件名稱偵測 Dhizuku 的程式辨識。MonetSU 成為 Android 擁有者並開啟相容服務後才會處理要求</string>
-    <string name="ms_dhizuku_bridge_scope">允許已授權的程式隱藏、暫停或還原其他程式。關閉會清除本次工作階段授權</string>
+    <string name="ms_dhizuku_bridge_scope">允許已授權的程式隱藏、暫停或還原其他程式。關閉會清除所有工作階段及長期授權</string>
     <string name="ms_dhizuku_conflict">已安裝使用相同套件名稱的 Dhizuku 或其他相容存根</string>
-    <string name="ms_dhizuku_grant_hint">授權後，此程式可在本次工作階段透過 MonetSU 隱藏、暫停或還原程式</string>
+    <string name="ms_dhizuku_grant_hint">授權後，此程式可透過 MonetSU 的 Android 擁有者身分隱藏、暫停或還原符合條件的程式。一律允許僅保留目前安裝的授權，可在裝置擁有者中撤銷</string>
     <string name="ms_dhizuku_owner_required">Dhizuku 相容服務需要 Android 將 MonetSU 設為擁有者。執行指令前請查看 Android 的設定條件</string>
     <string name="ms_system_tools">系統工具</string>
     <string name="ms_system_tools_hint">開啟電池介面、啟用支援的程式或管理 APK 降級</string>

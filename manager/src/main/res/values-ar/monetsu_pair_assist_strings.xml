@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ms_pair_assist_title">مساعدة الإقران اللاسلكي عبر تسهيل الاستخدام</string>
+    <string name="ms_pair_assist_description">متوقفة افتراضيًا. لا تُقرأ إلا مرة واحدة بعد الضغط على زر المساعدة، حيث تقرأ خدمة تسهيل الاستخدام رمز إقران ADB الظاهر المكون من ستة أرقام والمنفذ المقابل في إعدادات Android. لا يتم حفظ الرمز أو مشاركته</string>
+    <string name="ms_pair_assist_open">فتح مساعدة الإقران</string>
+    <string name="ms_pair_assist_session_hint">خلال 60 ثانية، اختر إقران الجهاز باستخدام رمز الإقران في إعدادات النظام وأبقِ مربع الحوار ظاهرًا. لا يوافق MonetSU على أذونات النظام تلقائيًا</string>
+    <string name="ms_pair_assist_fallback">مساعدة الإقران غير متاحة. أدخل الرمز المكون من ستة أرقام يدويًا</string>
+    <string name="ms_pair_assist_service_disclosure">اختصارات تنقل يبدأها المستخدم. تقرأ مساعدة إقران ADB اللاسلكي الاختيارية رمز الإقران والمنفذ المقابل فقط في إعدادات Android بعد طلب صريح. متوقفة افتراضيًا ولا يتم حفظ الرمز أو مشاركته</string>
+</resources>

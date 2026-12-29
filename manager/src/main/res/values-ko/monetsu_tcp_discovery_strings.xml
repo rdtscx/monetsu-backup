@@ -21,4 +21,7 @@
     <string name="ms_huawei_compat_title">Huawei 호환 시작</string>
     <string name="ms_huawei_compat_hint">Android 앱과 ADB를 지원하는 Huawei 기기(순수 HarmonyOS 제외)에서 시도할 수 있는 기능</string>
     <string name="ms_huawei_compat_detail">이 앱에 이미 승인된 기기 내 ADB 서비스에만 연결합니다. 포트를 자동으로 열거나 시스템 보안을 우회하지 않습니다. Android ADB 미지원 기기는 사용할 수 없습니다</string>
+    <string name="ms_tcp_legacy_title">기존 TCP 시작 (Huawei / HONOR)</string>
+    <string name="ms_tcp_legacy_help">무선 디버깅 메뉴가 없는 기기용입니다. 이미 열린 로컬 TCP 포트(보통 5555)에 연결합니다. 닫혀 있으면 승인된 USB ADB 또는 시스템 설정에서 먼저 엽니다. 비 TLS ADB는 네트워크에 노출될 수 있으므로 신뢰할 수 있는 네트워크에서만 사용하세요. 포트를 자동으로 열지 않습니다</string>
+    <string name="ms_tcp_legacy_confirm">기존 포트에 연결할까요? 처음에는 휴대전화 잠금을 해제하고 Android RSA 디버깅 승인 팝업을 확인하세요. 시스템 승인 없이는 시작하지 않습니다</string>
 </resources>

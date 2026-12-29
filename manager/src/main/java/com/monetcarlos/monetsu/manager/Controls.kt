@@ -226,20 +226,26 @@ internal fun OptionNote(text: String) {
 
 @Composable
 internal fun <T> FilterOptions(
-    options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit,
+    options: List<T>, selected: T, label: @Composable (T) -> String,
+    scrollState: ScrollState = rememberScrollState(), onSelect: (T) -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth().swipeBackExcluded().horizontalScroll(rememberScrollState())
+    // Keep the viewport stationary at a real content offset. A short row may
+    // have very little overflow; stretching past it looks like a reset on release.
+    Row(Modifier.fillMaxWidth().swipeBackExcluded()
+        .horizontalScroll(scrollState, overscrollEffect = null)
         .padding(horizontal = 4.dp, vertical = 4.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(ControlGap)) {
         options.forEach { option ->
-            val active = option == selected
-            val tone = if (active) ButtonTone.Primary else ButtonTone.Secondary
-            MonetButton(
-                onClick = { onSelect(option) }, tone = tone,
-                modifier = Modifier.semantics { this.selected = active },
-                size = GlasmioButtonSize.Medium,
-            ) {
-                Label(label(option), 14, tone.labelColor(), FontWeight.SemiBold, lines = 1)
+            key(option) {
+                val active = option == selected
+                val tone = if (active) ButtonTone.Primary else ButtonTone.Secondary
+                MonetButton(
+                    onClick = { onSelect(option) }, tone = tone,
+                    modifier = Modifier.semantics { this.selected = active },
+                    size = GlasmioButtonSize.Medium,
+                ) {
+                    Label(label(option), 14, tone.labelColor(), FontWeight.SemiBold, lines = 1)
+                }
             }
         }
     }

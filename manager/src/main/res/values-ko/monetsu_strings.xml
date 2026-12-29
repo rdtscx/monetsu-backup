@@ -300,8 +300,6 @@
     <string name="ms_gender_personalization">성별 개인화</string>
     <string name="ms_gender_female">여성</string>
     <string name="ms_gender_male">남성</string>
-    <string name="ms_gender_intersex">인터섹스</string>
-    <string name="ms_gender_other">기타</string>
     <string name="ms_gender_unset">설정 안 됨</string>
     <string name="ms_service_subject_gender">서비스 이용자 성별 · %1$s</string>
     <string name="ms_freeze_apps">앱 동결</string>
@@ -526,9 +524,9 @@
     <string name="ms_status_notification_text">탭하여 MonetSU를 열거나 알림을 확장하여 시작 방식을 확인하세요</string>
     <string name="ms_dhizuku_bridge">Dhizuku 호환</string>
     <string name="ms_dhizuku_bridge_hint">Dhizuku를 찾는 클라이언트를 위해 패키지 식별자를 설치합니다. MonetSU가 Android의 소유자이며 호환 기능이 활성화되어 있으면 요청은 MonetSU로 전달됩니다</string>
-    <string name="ms_dhizuku_bridge_scope">승인된 클라이언트가 앱을 숨기거나 일시중지하고 복원할 수 있도록 허용합니다. 이 기능을 끄면 세션 권한이 삭제됩니다</string>
+    <string name="ms_dhizuku_bridge_scope">승인된 클라이언트가 앱을 숨기거나 일시중지하고 복원할 수 있도록 허용합니다. 이 기능을 끄면 세션 권한 및 저장된 권한이 모두 삭제됩니다</string>
     <string name="ms_dhizuku_conflict">다른 Dhizuku 앱 또는 호환용 대체 앱에서 이미 이 패키지 이름을 사용하고 있습니다</string>
-    <string name="ms_dhizuku_grant_hint">이 세션에서는 앱이 MonetSU의 Android 소유자 역할을 통해 앱을 숨기거나 일시중지하고 복원할 수 있습니다</string>
+    <string name="ms_dhizuku_grant_hint">이 앱은 MonetSU의 Android 소유자 역할을 통해 대상 앱을 숨기거나 일시중지하고 복원할 수 있습니다. 항상 허용하면 권한을 취소할 때까지 현재 설치된 앱의 권한이 저장됩니다</string>
     <string name="ms_dhizuku_owner_required">Dhizuku 호환 기능을 사용하려면 Android에서 MonetSU를 소유자로 프로비저닝해야 합니다. 명령 실행 전에 Android 요구사항을 따르세요</string>
     <string name="ms_system_tools">시스템 도구</string>
     <string name="ms_system_tools_hint">배터리 설정 열기, 지원되는 앱 활성화 또는 APK 다운그레이드 관리</string>

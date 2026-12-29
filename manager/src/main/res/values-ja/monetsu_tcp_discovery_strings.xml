@@ -21,4 +21,7 @@
     <string name="ms_huawei_compat_title">Huawei 互換起動</string>
     <string name="ms_huawei_compat_hint">Android アプリと ADB に対応する Huawei 端末（ネイティブ HarmonyOS を除く）向けの試用機能</string>
     <string name="ms_huawei_compat_detail">本アプリに承認済みの端末内 ADB サービスにのみ接続します。ポートの自動開放やシステムのセキュリティ制限の回避は行いません。Android ADB 非対応端末では利用できません</string>
+    <string name="ms_tcp_legacy_title">従来型 TCP 起動（Huawei / HONOR）</string>
+    <string name="ms_tcp_legacy_help">ワイヤレスデバッグ設定がない端末向けです。端末内の有効な TCP ポート（通常 5555）に接続します。閉じている場合は、承認済みの USB ADB またはシステム設定で有効にしてください。非 TLS ADB はネットワークに公開される場合があります。信頼できるネットワークでのみ使用してください。ポートを自動で開きません</string>
+    <string name="ms_tcp_legacy_confirm">既存のポートに接続しますか？初回は端末のロックを解除し、Android の RSA デバッグ承認画面で確認してください。システムの承認なしでは起動しません</string>
 </resources>

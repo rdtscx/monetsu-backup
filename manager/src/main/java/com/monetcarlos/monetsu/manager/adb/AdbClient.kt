@@ -73,15 +73,32 @@ class AdbClient(private val host: String, private val port: Int, private val key
         connected = true
     }
 
-    /** Explicit legacy mode only. Never submit a public key or accept no-auth CNXN. */
-    fun connectLegacyAuthenticated() {
+    /**
+     * Local legacy ADB always requires an RSA challenge. Only a foreground,
+     * explicitly confirmed enrollment may submit the public key for Android's
+     * own authorization prompt. Background discovery/recovery never enrolls.
+     */
+    fun connectLegacyAuthenticated(allowEnrollment: Boolean = false) {
         require(host == "127.0.0.1")
         connectSocket()
         val challenge = read()
-        if (challenge.command != AdbProtocol.A_AUTH || challenge.arg0 != AdbProtocol.ADB_AUTH_TOKEN ||
-            challenge.data_length != 20) throw IOException("ADB RSA authentication required")
+        if (!LegacyAuthPolicy.isChallenge(challenge)) throw IOException("ADB RSA authentication required")
         write(AdbProtocol.A_AUTH, AdbProtocol.ADB_AUTH_SIGNATURE, 0, key.sign(challenge.data))
-        if (read().command != A_CNXN) throw IOException("Existing ADB key not accepted")
+        val reply = read()
+        when (LegacyAuthPolicy.afterSignature(reply, allowEnrollment)) {
+            LegacyAuthPolicy.Decision.CONNECTED -> Unit
+            LegacyAuthPolicy.Decision.REQUEST_CONSENT -> {
+                // Only public material is transmitted; Android owns the approval UI.
+                socket.soTimeout = 60_000
+                try {
+                    write(AdbProtocol.A_AUTH, AdbProtocol.ADB_AUTH_RSAPUBLICKEY, 0, key.adbPublicKey)
+                    if (read().command != A_CNXN) throw IOException("ADB authorization not granted")
+                } finally {
+                    socket.soTimeout = 8000
+                }
+            }
+            LegacyAuthPolicy.Decision.REJECT -> throw IOException("Existing ADB key not accepted")
+        }
         connected = true
     }
 

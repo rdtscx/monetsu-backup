@@ -21,4 +21,7 @@
     <string name="ms_huawei_compat_title">Huawei संगत स्टार्टअप</string>
     <string name="ms_huawei_compat_hint">Android ऐप और ADB का समर्थन करने वाले Huawei उपकरणों (मूल HarmonyOS को छोड़कर) पर आज़माएँ</string>
     <string name="ms_huawei_compat_detail">केवल इस ऐप को पहले से अधिकृत स्थानीय ADB सेवा से कनेक्ट करता है। पोर्ट अपने आप नहीं खोलता और सिस्टम सुरक्षा को नहीं लाँघता। Android ADB के बिना यह सुविधा उपलब्ध नहीं है</string>
+    <string name="ms_tcp_legacy_title">पारंपरिक TCP प्रारंभ (Huawei / HONOR)</string>
+    <string name="ms_tcp_legacy_help">उन डिवाइस के लिए जिनमें वायरलेस डीबगिंग का विकल्प नहीं है। पहले से खुले स्थानीय TCP पोर्ट (आमतौर पर 5555) से जुड़ता है। पोर्ट बंद हो तो अधिकृत USB ADB या डिवाइस सेटिंग से पहले चालू करें। बिना TLS का ADB नेटवर्क पर खुला हो सकता है; केवल विश्वसनीय नेटवर्क में उपयोग करें। पोर्ट अपने आप नहीं खुलेगा</string>
+    <string name="ms_tcp_legacy_confirm">मौजूदा पोर्ट से कनेक्ट करें? पहली बार फ़ोन अनलॉक करें और Android के RSA डीबगिंग अनुमति संवाद को स्वीकार करें। सिस्टम की अनुमति के बिना प्रारंभ नहीं होगा</string>
 </resources>

@@ -21,4 +21,7 @@
     <string name="ms_huawei_compat_title">华为兼容启动</string>
     <string name="ms_huawei_compat_hint">主要供仍支持 Android 应用及 ADB 的华为设备（非纯血鸿蒙）尝试使用</string>
     <string name="ms_huawei_compat_detail">仅连接本应用已获授权的本机 ADB 服务，不会自动开启端口或绕过系统安全限制。不支持 Android ADB 的设备无法使用</string>
+    <string name="ms_tcp_legacy_title">传统 TCP 启动（华为 / 荣耀）</string>
+    <string name="ms_tcp_legacy_help">适用于没有无线调试入口的设备，连接本机已开启的 TCP 端口（通常为 5555）。端口未开启时，请先通过已授权的电脑 USB ADB 或系统设置开启。传统 ADB 不加密，监听可能对网络开放，请仅在可信网络使用，不会自动开放端口</string>
+    <string name="ms_tcp_legacy_confirm">是否连接此现有端口？首次使用时请解锁手机，在 Android 系统 RSA 调试授权弹窗中确认，未经系统授权不会启动</string>
 </resources>

@@ -5,8 +5,8 @@ type: software
 title: MonetSU
 authors:
   - name: MonetCarlos
-version: "54.27.0102"
+version: "56.27.0102"
 date-released: "2026-12-29"
 repository-code: "https://github.com/monetcarlos2026/MonetSU"
-url: "https://github.com/monetcarlos2026/MonetSU/releases/tag/v54.27.0102"
+url: "https://github.com/monetcarlos2026/MonetSU/releases/tag/v56.27.0102"
 license: Apache-2.0

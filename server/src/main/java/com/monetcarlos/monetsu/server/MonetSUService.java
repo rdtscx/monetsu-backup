@@ -113,6 +113,13 @@ public class MonetSUService extends Service<MonetSUUserServiceManager, MonetSUCl
         waitSystemService(Context.USER_SERVICE);
         waitSystemService(Context.APP_OPS_SERVICE);
 
+        // A framework restart invalidates the cached hidden-API proxies and
+        // observer registrations even if app_process itself survives.
+        if (!SystemServiceLifetime.watch("package", Context.ACTIVITY_SERVICE,
+                Context.USER_SERVICE, Context.APP_OPS_SERVICE)) {
+            throw new IllegalStateException("Framework services unavailable");
+        }
+
         ApplicationInfo ai = getManagerApplicationInfo();
         if (ai == null) {
             System.exit(ServerConstants.MANAGER_APP_NOT_FOUND);

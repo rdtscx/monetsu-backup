@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ms_pair_assist_title">접근성 무선 페어링 지원</string>
+    <string name="ms_pair_assist_description">기본적으로 꺼져 있습니다. 페어링 지원 버튼을 직접 누른 경우에만 Android 설정에 표시된 6자리 ADB 페어링 코드와 해당 포트를 한 번 읽습니다. 코드는 저장하거나 공유하지 않습니다</string>
+    <string name="ms_pair_assist_open">페어링 지원 열기</string>
+    <string name="ms_pair_assist_session_hint">60초 이내에 시스템 설정에서 페어링 코드로 기기 페어링을 선택하고 대화상자를 표시해 두세요. MonetSU는 시스템 권한을 자동으로 승인하지 않습니다</string>
+    <string name="ms_pair_assist_fallback">페어링 지원을 사용할 수 없습니다. 6자리 코드를 직접 입력하세요</string>
+    <string name="ms_pair_assist_service_disclosure">사용자가 직접 실행하는 탐색 바로가기를 제공합니다. 선택 사항인 무선 ADB 페어링 지원은 명시적으로 요청한 뒤 Android 설정의 페어링 코드와 해당 포트만 읽습니다. 기본적으로 꺼져 있으며 코드를 저장하거나 공유하지 않습니다</string>
+</resources>

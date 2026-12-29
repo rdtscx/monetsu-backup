@@ -2,27 +2,22 @@ package com.monetcarlos.monetsu.manager
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.util.Locale
 
 class ServiceSubjectGenderTest {
-    @Test fun simplifiedChineseShowsOnlyThreeChoices() {
-        val expected = listOf(ServiceSubjectGender.FEMALE, ServiceSubjectGender.MALE, ServiceSubjectGender.UNSET)
-        for (tag in listOf("zh-Hans", "zh-Hans-CN", "zh-CN", "zh-SG", "zh", "zh-Hans-TW")) {
-            assertEquals(tag, expected, ServiceSubjectGender.optionsFor(Locale.forLanguageTag(tag)))
+    @Test fun onlyTwoGenderChoicesAndUnsetInAllLanguages() {
+        assertEquals(listOf(ServiceSubjectGender.FEMALE, ServiceSubjectGender.MALE, ServiceSubjectGender.UNSET),
+            ServiceSubjectGender.entries)
+    }
+
+    @Test fun previousStoredValuesResolveToUnset() {
+        for (value in listOf("INTERSEX", "OTHER", null, "UNKNOWN")) {
+            assertEquals(value, ServiceSubjectGender.UNSET, ServiceSubjectGender.fromStored(value))
         }
     }
 
-    @Test fun traditionalAndOtherLanguagesRetainAllExistingChoices() {
-        for (tag in listOf("zh-Hant", "zh-Hant-CN", "zh-TW", "zh-HK", "zh-MO",
-            "en", "bo", "tr", "ar", "id", "ru", "ja", "ko", "ug", "hi")) {
-            assertEquals(tag, ServiceSubjectGender.entries, ServiceSubjectGender.optionsFor(Locale.forLanguageTag(tag)))
-        }
-        assertEquals(ServiceSubjectGender.entries, ServiceSubjectGender.optionsFor(null))
-    }
-
-    @Test fun previousStoredValuesStillResolve() {
-        for (savedValue in listOf("INTERSEX", "OTHER")) {
-            assertEquals(savedValue, ServiceSubjectGender.valueOf(savedValue).name)
+    @Test fun currentStoredValuesRetained() {
+        for (gender in ServiceSubjectGender.entries) {
+            assertEquals(gender, ServiceSubjectGender.fromStored(gender.name))
         }
     }
 }

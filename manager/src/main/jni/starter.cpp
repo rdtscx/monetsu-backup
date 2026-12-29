@@ -25,6 +25,7 @@
 #include "selinux.h"
 #include "cgroup.h"
 #include "logging.h"
+#include "starter_recovery.h"
 
 #ifdef DEBUG
 #define JAVA_DEBUGGABLE
@@ -52,12 +53,21 @@ static bool is_server_process(pid_t pid) {
     return get_proc_name(pid, name, sizeof(name)) == 0 && strcmp(SERVER_NAME, name) == 0;
 }
 
-// A service process can outlive an APK update. Only replace a running process
-// automatically when its class path proves it belongs to an older installation.
-static bool runs_previous_installation(pid_t pid, const std::string &apk_path) {
+// The APK path, executable and owner must identify a real MonetSU child.
+static bool is_monetsu_apk_path(const std::string &path) {
+    constexpr char suffix[] = "/base.apk";
+    return path.compare(0, 10, "/data/app/") == 0 &&
+           path.find("/" PACKAGE_NAME "-") != std::string::npos &&
+           path.size() >= sizeof(suffix) - 1 &&
+           path.compare(path.size() - sizeof(suffix) + 1, sizeof(suffix) - 1, suffix) == 0;
+}
+
+static bool server_installation(pid_t pid, std::string &loaded_apk, uid_t &owner_uid) {
     const std::string proc = "/proc/" + std::to_string(pid);
     struct stat owner{};
-    if (stat(proc.c_str(), &owner) != 0 || (owner.st_uid != 0 && owner.st_uid != 2000)) return false;
+    if (!is_server_process(pid) || stat(proc.c_str(), &owner) != 0 ||
+        (owner.st_uid != 0 && owner.st_uid != 2000)) return false;
+    owner_uid = owner.st_uid;
 
     char executable[PATH_MAX]{};
     if (readlink((proc + "/exe").c_str(), executable, sizeof(executable) - 1) < 0) return false;
@@ -68,7 +78,7 @@ static bool runs_previous_installation(pid_t pid, const std::string &apk_path) {
     if (!environment) return false;
     char *entry = nullptr;
     size_t length = 0;
-    std::string loaded_apk;
+    loaded_apk.clear();
     while (getdelim(&entry, &length, '\0', environment) != -1) {
         if (strncmp(entry, "CLASSPATH=", 10) == 0) {
             loaded_apk = entry + 10;
@@ -77,13 +87,69 @@ static bool runs_previous_installation(pid_t pid, const std::string &apk_path) {
     }
     free(entry);
     fclose(environment);
-    constexpr char apk_suffix[] = "/base.apk";
-    if (loaded_apk == apk_path || loaded_apk.compare(0, 10, "/data/app/") != 0 ||
-        loaded_apk.find("/" PACKAGE_NAME "-") == std::string::npos ||
-        loaded_apk.size() < sizeof(apk_suffix) - 1 ||
-        loaded_apk.compare(loaded_apk.size() - sizeof(apk_suffix) + 1, sizeof(apk_suffix) - 1, apk_suffix) != 0)
-        return false;
+    return is_monetsu_apk_path(loaded_apk);
+}
+
+// Automatically replace only an independently verified older installation.
+static bool runs_previous_installation(pid_t pid, const std::string &apk_path) {
+    std::string loaded_apk;
+    uid_t owner_uid;
+    return server_installation(pid, loaded_apk, owner_uid) && loaded_apk != apk_path;
+}
+
+static bool process_start_ticks(pid_t pid, unsigned long long &ticks) {
+    const std::string path = "/proc/" + std::to_string(pid) + "/stat";
+    auto file = fopen(path.c_str(), "r");
+    if (!file) return false;
+    char *line = nullptr;
+    size_t size = 0;
+    const bool result = getline(&line, &size, file) > 0 && parse_proc_start_ticks(line, ticks);
+    free(line);
+    fclose(file);
+    return result;
+}
+
+static bool recovery_candidate(pid_t pid, const std::string &apk_path, RecoveryTarget &target) {
+    std::string loaded_apk;
+    uid_t owner_uid;
+    unsigned long long before, after;
+    if (!process_start_ticks(pid, before) ||
+        !server_installation(pid, loaded_apk, owner_uid) ||
+        loaded_apk != apk_path || (getuid() != 0 && owner_uid != getuid()) ||
+        !process_start_ticks(pid, after) || before != after) return false;
+    target = {pid, before};
     return true;
+}
+
+static void print_recovery_candidate(pid_t pid, const std::string &apk_path) {
+    RecoveryTarget target;
+    if (recovery_candidate(pid, apk_path, target))
+        printf("info: MonetSU recovery candidate %d:%llu\n", target.pid, target.start_ticks);
+}
+
+// The manager requests this only once after a *manual* launch waited for a
+// binder and found none. Open a PID descriptor before rechecking identity and
+// signal that exact process; never fall back to a numeric-PID kill.
+static bool recover_exact_process(const RecoveryTarget &requested, const std::string &apk_path) {
+#if defined(SYS_pidfd_open) && defined(SYS_pidfd_send_signal)
+    const int fd = static_cast<int>(syscall(SYS_pidfd_open, requested.pid, 0));
+    if (fd < 0) return false;
+    RecoveryTarget live;
+    bool ok = recovery_candidate(requested.pid, apk_path, live) &&
+              live.start_ticks == requested.start_ticks;
+    if (ok) ok = syscall(SYS_pidfd_send_signal, fd, SIGKILL, nullptr, 0) == 0;
+    if (ok) {
+        pollfd event{fd, POLLIN, 0};
+        // The wait is bounded; retrying the whole launch remains a user action.
+        int result = poll(&event, 1, 3000);
+        ok = result > 0 && (event.revents & (POLLIN | POLLHUP)) != 0;
+    }
+    close(fd);
+    return ok;
+#else
+    // Older kernels/NDK headers may lack safe process descriptors.
+    return false;
+#endif
 }
 
 #if defined(__arm__)
@@ -288,6 +354,8 @@ int main(int argc, char *argv[]) {
     bool prepare_only = false;
     bool start_only_if_stopped = false;
     bool root_drop = false;
+    bool recover = false;
+    RecoveryTarget recovery_target;
     for (int i = 0; i < argc; ++i) {
         if (strncmp(argv[i], "--apk=", 6) == 0) {
             apk_path = argv[i] + 6;
@@ -299,6 +367,15 @@ int main(int argc, char *argv[]) {
             offline_user = length > 0 && length <= 5 && strspn(user, "0123456789") == length ? user : nullptr;
         } else if (strcmp(argv[i], "--if-stopped") == 0) {
             start_only_if_stopped = true;
+        } else if (strncmp(argv[i], "--recover-pid=", 14) == 0) {
+            if (recover || !parse_recovery_target(argv[i] + 14, recovery_target)) {
+                perrorf("fatal: invalid recovery target\n");
+                return EXIT_FATAL_KILL;
+            }
+            recover = true;
+        } else if (strncmp(argv[i], "--recover-pid", 13) == 0) {
+            perrorf("fatal: invalid recovery target\n");
+            return EXIT_FATAL_KILL;
         } else if (strcmp(argv[i], "--drop-root-to-shell") == 0) {
             root_drop = true;
         }
@@ -370,6 +447,10 @@ int main(int argc, char *argv[]) {
         exit(EXIT_FATAL_PM_PATH);
     }
 
+    if (recover && (prepare_only || start_only_if_stopped)) {
+        perrorf("fatal: recovery requires an explicit manual start\n");
+        return EXIT_FATAL_KILL;
+    }
     if (prepare_only) {
         if (uid != 2000 || !offline_user) return EXIT_FATAL_UID;
         if (spawn_offline_starter(apk_path.c_str(), offline_user) < 0) return EXIT_FATAL_FORK;
@@ -386,10 +467,32 @@ int main(int argc, char *argv[]) {
     foreach_proc([&](pid_t pid) {
         if (is_server_process(pid)) candidates.push_back(pid);
     });
+    if (recover) {
+        // Any unexpected live candidate is a reason to stop rather than kill
+        // another service. A disappeared/changed target also fails closed.
+        if (candidates.size() != 1 || candidates.front() != recovery_target.pid ||
+            !recover_exact_process(recovery_target, apk_path)) {
+            perrorf("fatal: recovery target not verified or could not retire safely\n");
+            return EXIT_FATAL_KILL;
+        }
+        printf("info: retired unresponsive MonetSU process %d\n", recovery_target.pid);
+        candidates.clear();
+        foreach_proc([&](pid_t pid) {
+            if (is_server_process(pid)) candidates.push_back(pid);
+        });
+        // A concurrent start may already have recovered the service. Treat all
+        // remaining candidates conservatively and never kill them.
+        start_only_if_stopped = true;
+        if (!candidates.empty()) {
+            printf("info: MonetSU is already running\n");
+            return EXIT_SUCCESS;
+        }
+    }
     if (start_only_if_stopped) {
         for (auto pid : candidates) {
             if (is_server_process(pid) && !runs_previous_installation(pid, apk_path)) {
                 printf("info: MonetSU is already running\n");
+                if (candidates.size() == 1) print_recovery_candidate(pid, apk_path);
                 if (uid == 2000 && offline_user) {
                     if (spawn_offline_starter(apk_path.c_str(), offline_user) < 0)
                         printf("warn: couldn't prepare offline startup\n");
@@ -405,6 +508,7 @@ int main(int argc, char *argv[]) {
             if (!is_server_process(pid)) continue;
             if (start_only_if_stopped && !runs_previous_installation(pid, apk_path)) {
                 printf("info: MonetSU is already running\n");
+                if (candidates.size() == 1) print_recovery_candidate(pid, apk_path);
                 if (uid == 2000 && offline_user) {
                     if (spawn_offline_starter(apk_path.c_str(), offline_user) < 0)
                         printf("warn: couldn't prepare offline startup\n");

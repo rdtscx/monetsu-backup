@@ -300,8 +300,6 @@
     <string name="ms_gender_personalization">جىنس خاسلاشتۇرۇش</string>
     <string name="ms_gender_female">ئايال</string>
     <string name="ms_gender_male">ئەر</string>
-    <string name="ms_gender_intersex">جىنسى ئارىلاش</string>
-    <string name="ms_gender_other">باشقا</string>
     <string name="ms_gender_unset">تەڭشەلمىگەن</string>
     <string name="ms_service_subject_gender">مۇلازىمەتنى قوبۇل قىلغۇچىنىڭ جىنسى · %1$s</string>
     <string name="ms_freeze_apps">ئەپلەرنى توڭلىتىش</string>
@@ -526,9 +524,9 @@
     <string name="ms_status_notification_text">MonetSU نى ئېچىش ئۈچۈن بېسىڭ ياكى قوزغىتىش تاللانمىلىرىغا ئۇقتۇرۇشنى كېڭەيتىڭ</string>
     <string name="ms_dhizuku_bridge">Dhizuku ماسلىشىشچانلىقى</string>
     <string name="ms_dhizuku_bridge_hint">Dhizuku ئىزدەيدىغان خېرىدارلار ئۈچۈن بوغچا بەلگىسىنى ئورنىتىڭ. MonetSU Android ئىگىسى بولسا ۋە ماسلىشىش ئېچىق بولسا تەلەپلەر MonetSU نى ئىشلىتىدۇ</string>
-    <string name="ms_dhizuku_bridge_scope">تەستىقلانغان خېرىدارلارنىڭ ئەپلەرنى يوشۇرۇش ياكى ۋاقىتلىق توختىتىش ۋە ئەسلىگە كەلتۈرۈشىگە رۇخسەت قىلىدۇ. تاقاش سۆھبەت ھوقۇقلىرىنى تازىلايدۇ</string>
+    <string name="ms_dhizuku_bridge_scope">تەستىقلانغان خېرىدارلارنىڭ ئەپلەرنى يوشۇرۇش ياكى ۋاقىتلىق توختىتىش ۋە ئەسلىگە كەلتۈرۈشىگە رۇخسەت قىلىدۇ. تاقاش سۆھبەت ۋە ساقلانغان بارلىق ھوقۇقلارنى تازىلايدۇ</string>
     <string name="ms_dhizuku_conflict">باشقا Dhizuku ئەپى ياكى ماسلىشىش زاپچىسى بۇ بوغچا ئىسمىنى ئىشلىتىۋاتىدۇ</string>
-    <string name="ms_dhizuku_grant_hint">بۇ سۆھبەت ئەپنىڭ MonetSU نىڭ Android ئىگىلىك رولى بىلەن ئەپلەرنى يوشۇرۇش، ۋاقىتلىق توختىتىش ۋە ئەسلىگە كەلتۈرۈشىگە رۇخسەت قىلىدۇ</string>
+    <string name="ms_dhizuku_grant_hint">بۇ ئەپ MonetSU نىڭ Android ئىگىلىك رولى بىلەن شەرتكە ئۇيغۇن ئەپلەرنى يوشۇرالايدۇ، ۋاقىتلىق توختىتالايدۇ ۋە ئەسلىگە كەلتۈرەلەيدۇ. ھەمىشە رۇخسەت قىلىش بۇ ئورنىتىلغان ئەپنىڭ ھوقۇقىنى بىكار قىلىنغۇچە ساقلايدۇ</string>
     <string name="ms_dhizuku_owner_required">Dhizuku ماسلىشىشچانلىقى ئۈچۈن Android MonetSU نى ئىگىگە تەيىنلىشى كېرەك. بۇيرۇق ئىجرا قىلىشتىن بۇرۇن Android تەيىنلەش تەلىپىگە ئەگىشىڭ</string>
     <string name="ms_system_tools">سىستېما قوراللىرى</string>
     <string name="ms_system_tools_hint">باتارېيە تەڭشىكىنى ئېچىش، قوللايدىغان ئەپلەرنى قوزغىتىش ياكى APK نەشرىنى تۆۋەنلىتىشنى باشقۇرۇش</string>
