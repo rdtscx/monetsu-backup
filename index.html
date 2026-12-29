@@ -101,7 +101,129 @@ code{font-family:var(--mono);font-size:12px;background:var(--accent-soft);color:
   <p><a href="https://github.com/monetcarlos2026/MonetSU">上游仓库</a> · <a href="https://github.com/monetcarlos2026/MonetSU/blob/main/CHANGELOG.md">更新日志</a> · <a href="https://github.com/monetcarlos2026/MonetSU/blob/main/DISCLAIMER.md">免责声明</a> · <a href="https://github.com/monetcarlos2026/MonetSU/blob/main/ARCHITECTURE.md">架构说明</a></p>
   <div class="card">上游每版发布一个主程序 APK，另附校验清单与发行说明；页面只展示可安装的 APK。</div>
 
-<!-- DLX:START --><!-- DLX:END -->
+<!-- DLX:START -->
+<style>
+.dlx{margin:34px 0 8px;color:var(--dlx-text,#1e2733)}
+.dlx *{box-sizing:border-box}
+.dlx-head{display:flex;align-items:baseline;gap:9px;margin:0 0 10px}
+.dlx-head h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em;color:inherit}
+.dlx-head .dlx-count{font-size:11px;color:#8d97a5;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.dlx-note{margin:0 0 14px;font-size:12px;color:#5f6b7a}
+.dlx-list{border:1px solid var(--dlx-line,#e6e9ef);border-radius:12px;overflow:hidden;
+  background:var(--dlx-panel,#fff);box-shadow:0 1px 2px rgba(31,45,66,.03)}
+.dlx-item{border-top:1px solid var(--dlx-line2,#eef1f5);animation:dlxRise .34s cubic-bezier(.22,.9,.3,1) both;
+  animation-delay:calc(var(--i,0) * 24ms)}
+.dlx-item:first-child{border-top:0}
+.dlx-sum{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;
+  cursor:pointer;list-style:none;transition:background .16s}
+.dlx-sum::-webkit-details-marker{display:none}
+.dlx-sum:hover{background:var(--dlx-panel2,#fbfcfd)}
+.dlx-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.dlx-ver{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;font-weight:700;color:inherit}
+.dlx-badge{font-size:9.5px;font-weight:600;color:#3f6fd8;background:#eef3fd;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.dlx-date{font-size:11px;color:#8d97a5;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.dlx-right{display:flex;align-items:center;gap:10px;flex-shrink:0;font-size:11px;color:#8d97a5}
+.dlx-arrow{width:6px;height:6px;border-top:1.5px solid #8d97a5;border-right:1.5px solid #8d97a5;
+  transform:rotate(45deg);transition:transform .2s}
+details[open] .dlx-arrow{transform:rotate(135deg)}
+.dlx-files{display:flex;flex-wrap:wrap;gap:6px;padding:2px 16px 14px}
+.dlx-f{display:inline-flex;flex-direction:column;gap:1px;max-width:280px;text-decoration:none;
+  border:1px solid var(--dlx-line,#e6e9ef);border-radius:8px;padding:5px 9px;background:#fff;
+  transition:border-color .15s,background .15s,transform .12s}
+.dlx-f:hover{border-color:#3f6fd8;background:#eef3fd;transform:translateY(-1px)}
+.dlx-f b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;font-weight:600;
+  color:#1e2733;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.dlx-f span{font-size:10px;color:#8d97a5}
+.dlx-foot{margin-top:12px;font-size:11px;color:#8d97a5}
+.dlx-foot a{color:#3f6fd8;text-decoration:none}
+@media (prefers-color-scheme:dark){
+  .dlx{--dlx-text:#e6ebf2;--dlx-panel:#151b23;--dlx-panel2:#1a212b;--dlx-line:#232b36;--dlx-line2:#1e2631}
+  .dlx-head h2{color:#e6ebf2}
+  .dlx .dlx-ver{color:#e6ebf2}
+  .dlx-f{background:#1a212b;border-color:#232b36}
+  .dlx-f:hover{background:#1f2a3d;border-color:#7aa2f7}
+  .dlx-f b{color:#e6ebf2}
+  .dlx-badge{color:#7aa2f7;background:rgba(122,162,247,.14)}
+  .dlx-foot a,.dlx-f:hover b{color:#7aa2f7}
+  .dlx-note,.dlx-date,.dlx-right,.dlx-foot{color:#9aa7b8}
+}
+@keyframes dlxRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dlx-item{animation:none!important}}
+.dlx-notes{margin:0 16px 12px;padding:10px 12px;border-left:2px solid #3f6fd8;background:var(--dlx-panel2,#fbfcfd);
+  border-radius:0 8px 8px 0;font-size:12px;line-height:1.7;color:#5f6b7a;white-space:pre-wrap}
+.dlx-notes span{display:block;margin-top:6px;font-size:11px}
+@media (prefers-color-scheme:dark){.dlx-notes{background:#1a212b;color:#9aa7b8}}
+</style>
+
+<div class="dlx" id="download">
+  <div class="dlx-head"><h2>下载</h2><span class="dlx-count">21 个版本 · 21 个文件</span></div>
+  <p class="dlx-note">下面的安装包全部托管在本仓库 Releases：按版本排列，最新版本默认展开。</p>
+  <div class="dlx-list"><div class="dlx-item" style="--i:0"><div class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v54.27.0102</span><span class="dlx-badge">最新</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">5 个文件 · 8.4 MB<span class="dlx-arrow"></span></span></div><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v54.27.0102/MonetSU-54.27.0102.apk" download title="MonetSU-54.27.0102.apk"><b>MonetSU-54.27.0102.apk</b><span>8.3 MB</span></a></div><div class="dlx-notes">MonetSU 54.27.0102
+&gt; 安装与安全提醒
+&gt;
+&gt; 欢迎第三方通过网盘或软件下载平台分发官方原始 APK；为及时获得问题修复及安全补丁，请以 GitHub 与 Gitee 官方发行版为准。安装前核对 APK 签名证书及 SHA-256，MD5 仅供辅助核对，防止安装来源不明或被篡改的程序<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v54.27.0102">本仓库 Release</a></span></div></div><details class="dlx-item" style="--i:1"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v54.27.0101</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">4 个文件 · 8.3 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v54.27.0101/MonetSU-54.27.0101.apk" download title="MonetSU-54.27.0101.apk"><b>MonetSU-54.27.0101.apk</b><span>8.3 MB</span></a></div><div class="dlx-notes">第三方分发与安全提示
+允许第三方通过网盘等文件分发平台分享 MonetSU 的官方原版安装包。为了及时获得问题修复与安全补丁，建议优先关注 GitHub / Gitee 官方发行仓库的最新版本
+通过第三方渠道下载的 APK，请在安装前核验数字签名、MD5 及 SHA-256，与对应版本的官方发行包保持一致，防止下载到被篡改、重新签名或植入恶意代码的安装包。如签名或校验值不一致，请勿安装，改从 GitHub 官方发行版 或 Gitee 官方发行版 下载
+本次官方发行包 MonetSU-54.27.0101.apk（内部版本 54270101）：<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v54.27.0101">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:2"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v54.26.1230</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">4 个文件 · 8.3 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v54.26.1230/MonetSU-54.26.1230.apk" download title="MonetSU-54.26.1230.apk"><b>MonetSU-54.26.1230.apk</b><span>8.3 MB</span></a></div><div class="dlx-notes">⚠️ 已知启动闪退问题 / Known startup issue
+部分设备打开 MonetSU 54.26.1230 后会立即闪退。根据用户提供的实际崩溃日志，42 次异常均为 ForegroundServiceDidNotStartInTimeException，由服务状态通知（ServiceStatusNotification）未及时转入前台引起，并非液态玻璃渲染故障
+新版已移除该通知的前台服务启动路径。建议直接覆盖安装 GitHub 54.27.0101 或 Gitee 54.27.0101，无需卸载或清除数据；受影响设备仍需确认新版运行情况
+On affected devices this version may crash on launch because the status notification foreground service fails to enter the foreground in time…<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v54.26.1230">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:3"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v52.26.1230</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 8.3 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v52.26.1230/MonetSU-52.26.1230.apk" download title="MonetSU-52.26.1230.apk"><b>MonetSU-52.26.1230.apk</b><span>8.3 MB</span></a></div><div class="dlx-notes">⚠️ 重要兼容性警告 / Important compatibility warning
+· *本版本为 52.x 历史发行版，不建议在受影响设备上继续使用
+部分 vivo / iQOO、努比亚及 Redmi Note（红米 Note）系列等设备在 52.x 版本中被反馈存在严重兼容性问题，包括液态玻璃底栏、按钮、弹窗及滑块渲染异常、按压或拖动时闪黑、异常灰边等；另有启动闪退反馈，具体原因仍需结合对应设备日志确认
+· *强烈建议升级至 MonetSU 54.26.1230 或更新的正式发行版。54.26.1230 已针对上述设备系列加入稳定渲染与底栏按压修复，但实际效果仍需对应机型验证。如仍有异常，请尝试玻璃兼容模式并提供设备型号、Android 版本与脱敏日志<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v52.26.1230">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:4"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v52.26.1229</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 8.3 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v52.26.1229/MonetSU-52.26.1229.apk" download title="MonetSU-52.26.1229.apk"><b>MonetSU-52.26.1229.apk</b><span>8.3 MB</span></a></div><div class="dlx-notes">⚠️ 重要兼容性警告 / Important compatibility warning
+· *本版本为 52.x 历史发行版，不建议在受影响设备上继续使用
+部分 vivo / iQOO、努比亚及 Redmi Note（红米 Note）系列等设备在 52.x 版本中被反馈存在严重兼容性问题，包括液态玻璃底栏、按钮、弹窗及滑块渲染异常、按压或拖动时闪黑、异常灰边等；另有启动闪退反馈，具体原因仍需结合对应设备日志确认
+· *强烈建议升级至 MonetSU 54.26.1230 或更新的正式发行版。54.26.1230 已针对上述设备系列加入稳定渲染与底栏按压修复，但实际效果仍需对应机型验证。如仍有异常，请尝试玻璃兼容模式并提供设备型号、Android 版本与脱敏日志<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v52.26.1229">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:5"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v52.26.1228</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 8.3 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v52.26.1228/MonetSU-52.26.1228.apk" download title="MonetSU-52.26.1228.apk"><b>MonetSU-52.26.1228.apk</b><span>8.3 MB</span></a></div><div class="dlx-notes">⚠️ 重要兼容性警告 / Important compatibility warning
+· *本版本为 52.x 历史发行版，不建议在受影响设备上继续使用
+部分 vivo / iQOO、努比亚及 Redmi Note（红米 Note）系列等设备在 52.x 版本中被反馈存在严重兼容性问题，包括液态玻璃底栏、按钮、弹窗及滑块渲染异常、按压或拖动时闪黑、异常灰边等；另有启动闪退反馈，具体原因仍需结合对应设备日志确认
+· *强烈建议升级至 MonetSU 54.26.1230 或更新的正式发行版。54.26.1230 已针对上述设备系列加入稳定渲染与底栏按压修复，但实际效果仍需对应机型验证。如仍有异常，请尝试玻璃兼容模式并提供设备型号、Android 版本与脱敏日志<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v52.26.1228">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:6"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v50.26.1228</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 8.3 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v50.26.1228/MonetSU-50.26.1228.apk" download title="MonetSU-50.26.1228.apk"><b>MonetSU-50.26.1228.apk</b><span>8.3 MB</span></a></div><div class="dlx-notes">MonetSU 50.26.1228
+液态玻璃与 HDR
+· 优化部分 vivo 设备在正常模式下的玻璃渲染，减少底栏、按钮和滑块按压时发黑、闪烁及边缘出现灰块的问题
+· 调整底栏滑块的折射范围，拖动时上下边缘一起变形。开关、滑条和分段控件也改进了按压放大、松手回弹和阴影，减少边缘裁切<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v50.26.1228">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:7"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v48.26.1228</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 8.3 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v48.26.1228/MonetSU-48.26.1228.apk" download title="MonetSU-48.26.1228.apk"><b>MonetSU-48.26.1228.apk</b><span>8.3 MB</span></a></div><div class="dlx-notes">MonetSU 48.26.1228
+液态玻璃与显示兼容
+· 更新液态玻璃界面，优化搜索框展开动画、按钮按压时的跟手反光和滑条拖动效果。
+· 固定顶栏，内容滚动到顶栏和底栏下方时逐渐模糊。弹窗统一居中，长内容可独立滚动，底部操作按钮保持可见。优化弹窗和 ADB 插件详情的打开动画。<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v48.26.1228">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:8"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v46.26.1227</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 6.6 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v46.26.1227/MonetSU-46.26.1227.apk" download title="MonetSU-46.26.1227.apk"><b>MonetSU-46.26.1227.apk</b><span>6.6 MB</span></a></div><div class="dlx-notes">46.26.1227
+· 优化无线调试与离线启动流程，修复停止服务后再次启动可能失败的问题
+· 完善已授权本机 ADB TCP 连接检测、开机启动和进程守护设置
+· 增加厂商自启动引导、电池优化豁免及启动时保持屏幕常亮选项<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v46.26.1227">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:9"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v44.26.1224</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 6.1 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v44.26.1224/MonetSU-44.26.1224.apk" download title="MonetSU-44.26.1224.apk"><b>MonetSU-44.26.1224.apk</b><span>6.1 MB</span></a></div><div class="dlx-notes">44.26.1224
+· 修复弹窗显示及退出动画中四角短暂出现矩形暗边的问题，保留原有圆角和尺寸
+· 增加设备所有者解除入口、状态验证与卸载引导
+· 优化 Root 启动授权检测，默认开启服务停止通知和常驻服务状态<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v44.26.1224">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:10"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v42.26.1224</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 5.9 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v42.26.1224/MonetSU-42.26.1224.apk" download title="MonetSU-42.26.1224.apk"><b>MonetSU-42.26.1224.apk</b><span>5.9 MB</span></a></div><div class="dlx-notes">· 修复覆盖更新后残留的旧服务导致启动超时的问题
+· 修复部分设备的弹窗背景透字，为授权弹窗和应用内弹窗补充模糊与纯色回退
+· 设置新增高亮色自定义、摇一摇查看当前页面指南和系统身份验证
+· 新增可选的常驻服务状态通知，服务启动或停止时均可显示<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v42.26.1224">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:11"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v40.26.1224</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 5.8 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v40.26.1224/MonetSU-40.26.1224.apk" download title="MonetSU-40.26.1224.apk"><b>MonetSU-40.26.1224.apk</b><span>5.8 MB</span></a></div><div class="dlx-notes">· 统一应用授权、冻结应用、应用防火墙和应用系统权限的液态玻璃搜索框，支持清空搜索
+· 左上角返回按钮支持 HDR 高光，「HDR 选项背景」默认开启，保留用户已保存的设置
+· 首页显示服务 PID 和 UID，并从首次安装起统计使用天数
+· 应用列表增加加载反馈，分段栏支持滑动切换<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v40.26.1224">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:12"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v28.0.0</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 5.5 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v28.0.0/MonetSU-28.0.0.apk" download title="MonetSU-28.0.0.apk"><b>MonetSU-28.0.0.apk</b><span>5.5 MB</span></a></div><div class="dlx-notes">MonetSU 28.0.0
+· 新增 ADB 插件和终端页面，可在底栏切换。支持批量导入 ZIP、查看作者和版本、预览代码，以及手动启动、停止和卸载插件
+· 新增冻结应用，可按应用类型与冻结状态筛选，支持批量冻结和恢复。冻结前需要确认，刷新按钮与应用授权页统一
+· 新增 Shizuku 兼容插件和授权诊断。独立 ADB 服务运行中的应用会显示在「已授权」筛选中<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v28.0.0">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:13"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v27.1.4</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 5.3 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v27.1.4/MonetSU-27.1.4.apk" download title="MonetSU-27.1.4.apk"><b>MonetSU-27.1.4.apk</b><span>5.3 MB</span></a></div><div class="dlx-notes">MonetSU 27.1.4
+· 设置页新增「ADB 命令激活」，支持按包名启动已适配应用的独立 ADB 服务
+· 应用授权页的「尝试授权」会先检查兼容授权，再尝试独立 ADB 启动。已适配 Scene 和黑阈，并支持一份已实机验证的 Scene 9.4.18 Alpha 测试版
+· 运行独立 ADB 服务的应用会显示在默认的「支持授权」列表。长按后可选择停止服务或保持运行<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v27.1.4">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:14"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v27.1.2</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 5.3 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v27.1.2/MonetSU-27.1.2.apk" download title="MonetSU-27.1.2.apk"><b>MonetSU-27.1.2.apk</b><span>5.3 MB</span></a></div><div class="dlx-notes">MonetSU 27.1.2
+· 应用授权页默认显示兼容应用，也可查看全部应用或系统应用。应用范围合并为一行，授权状态筛选移至统计旁
+· 未识别为兼容的应用新增「尝试授权」。点击后重新检查兼容性，无法授权时说明原因
+· 长按兼容应用可管理授权。接入 MonetSU 与 Shizuku 接口的应用可共用一次 MonetSU 授权<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v27.1.2">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:15"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v27.1.0</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 5.2 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v27.1.0/MonetSU-27.1.0.apk" download title="MonetSU-27.1.0.apk"><b>MonetSU-27.1.0.apk</b><span>5.2 MB</span></a></div><div class="dlx-notes">MonetSU 27.1.0
+· 修复 UserService 启动时应用和进程信息缺失的问题，改善 GKD 等应用通过 Shizuku 接口绑定服务的兼容性
+· 已在 Android 17 模拟器上验证 Shizuku SDK 客户端授权、绑定回调和 Shell 运行身份<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v27.1.0">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:16"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v27.0.8</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 5.2 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v27.0.8/MonetSU-27.0.8.apk" download title="MonetSU-27.0.8.apk"><b>MonetSU-27.0.8.apk</b><span>5.2 MB</span></a></div><div class="dlx-notes">MonetSU 27.0.8
+· 修复 GitHub 和 Gitee 更新检测，接口限流时可通过官方发行页继续查找更新
+· 按服务端返回的重试时间暂停接口请求，避免重复触发限流
+· 检测到可下载更新后，可直接下载 APK 或打开对应发行页<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v27.0.8">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:17"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v27.0.7</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 5.2 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v27.0.7/MonetSU-27.0.7.apk" download title="MonetSU-27.0.7.apk"><b>MonetSU-27.0.7.apk</b><span>5.2 MB</span></a></div><div class="dlx-notes">MonetSU 27.0.7
+· 应用授权页支持状态筛选、临时授权标记和批量撤销，刷新旁的按钮进入多选
+· 改善设置弹窗与返回手势，新增 HDR 高光和选项背景开关
+· 新增应用图标样式，相册图片可用作桌面快捷方式<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v27.0.7">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:18"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v27.0.5</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 5.1 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v27.0.5/MonetSU-27.0.5.apk" download title="MonetSU-27.0.5.apk"><b>MonetSU-27.0.5.apk</b><span>5.1 MB</span></a></div><div class="dlx-notes">MonetSU 27.0.5
+· 新增离线启动。通过无线调试成功启动一次后，本次开机期间即使断开 Wi-Fi，也可以在首页点「离线启动」重新启动服务。手机重启或更新 MonetSU 后，请再用无线调试启动一次。
+· 改进开机自动启动。无线方式会在首次解锁后等待连接 Wi-Fi。可在设置中开启掉线自动恢复，服务意外停止后会有限次重试。
+· 启动、配对和恢复诊断可离线查看和导出。<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v27.0.5">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:19"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v27.0.2</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 5.0 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v27.0.2/MonetSU-27.0.2.apk" download title="MonetSU-27.0.2.apk"><b>MonetSU-27.0.2.apk</b><span>5.0 MB</span></a></div><div class="dlx-notes">MonetSU 27.0.2
+· 为超级莫奈新增独立的 MonetSU 连接，支持 MonetSU 和 Shizuku 同时运行，并分别管理授权。
+· 保留现有 Shizuku API 客户端的连接兼容性。未接入独立连接的第三方客户端建议只运行一个服务。
+超级莫奈 2.2.44 已支持这项功能。MonetSU 适用于 Android 12 及以上，可覆盖安装同一签名的旧版。升级后请重新启动服务。使用电脑启动时，请从新版应用重新复制启动命令。<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v27.0.2">本仓库 Release</a></span></div></details><details class="dlx-item" style="--i:20"><summary class="dlx-sum"><span class="dlx-left"><span class="dlx-ver">v27.0.0</span><span class="dlx-date" title="本站收录该版本的时间">收录 2026-12-29</span></span><span class="dlx-right">2 个文件 · 5.0 MB<span class="dlx-arrow"></span></span></summary><div class="dlx-files"><a class="dlx-f" href="https://github.com/rdtscx/monetsu-backup/releases/download/v27.0.0/MonetSU-27.0.0.apk" download title="MonetSU-27.0.0.apk"><b>MonetSU-27.0.0.apk</b><span>5.0 MB</span></a></div><div class="dlx-notes">27.0.0 更新内容
+· 服务启动后，首页的无线调试卡收为「启动方式」。在此入口可打开无线配对、重新启动、电脑 ADB 和 Root 启动。
+· 首页在服务启动前后均显示应用版本、Android 版本、运行模式、Shizuku 兼容 API 和签名状态。第三方签名版本会显示安全提示。
+· 实时运行日志和闪退日志支持清除及导出 TXT，闪退日志也支持分享。<span>完整更新记录见 <a href="https://github.com/rdtscx/monetsu-backup/releases/tag/v27.0.0">本仓库 Release</a></span></div></details></div>
+  <p class="dlx-foot">仓库：<a href="https://github.com/rdtscx/monetsu-backup">rdtscx/monetsu-backup</a> · 上游：<a href="https://github.com/monetcarlos2026/MonetSU">monetcarlos2026/MonetSU</a></p>
+</div>
+<!-- DLX:END -->
 </main>
 <footer>
 仓库：<a href="https://github.com/rdtscx/monetsu-backup">rdtscx/monetsu-backup</a> · 上游：<a href="https://github.com/monetcarlos2026/MonetSU">monetcarlos2026/MonetSU</a> · 备份站：<a href="https://rdtscx.github.io/monetsu-backup/">rdtscx.github.io/monetsu-backup/</a>
